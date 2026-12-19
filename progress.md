@@ -89,3 +89,19 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - User tested the latest feature preview after signing in and explicitly confirmed the previously reported navigation/session issue is fixed ("yup its fixed").
 - This is user-confirmed browser verification of session persistence/navigation; no claim is made yet about independent RLS isolation, profile update edge cases or production rollout.
 - Next release step: inspect the complete feature-branch diff and checks, create/confirm the PR against main, merge only after review, then verify the Git-backed production deployment. After release, prioritize provider onboarding and a controlled real-listing catalogue workflow; keep payments disabled.
+
+## Account release — 19 December 2026
+- PR #1 (session-aware navigation, profile settings and dated itineraries) was reviewed and squash-merged to main.
+- Merge commit: 6d1fb76e416e2585f8b31330396424378b647992.
+- Git-backed Vercel production deployment dpl_7x3SQZFxbSbTteLmYdRf7aff9jEg reached READY and received the production alias https://zoveliv2.vercel.app.
+- User had already confirmed the session-aware navigation fix in the preview. Production route smoke tests still to be completed after this release.
+
+## Provider application milestone — 19 December 2026
+- New feature branch: feat/provider-application-review. PR #2 opened against main; preview deployment dpl_8GzR97aW3Ts8VYe83263SexRUghw reached READY on commit 6bd0418ef8332893b133d9362d98f3b0a2a590ce.
+- Added a provider application intake page, applicant status page, and admin-only review queue. Provider landing page now links to application flow.
+- Added Supabase migration create_provider_applications. Table is RLS-enabled; applicants can insert only their own pending application after accepting provider terms and can read only their own rows. Only trusted admin role can review/update status.
+- Application form collects initial business contact information only. No identity documents, bank details, government IDs, listing publication, provider membership, bookings or payouts are included.
+- Migration applied to Supabase project ynnddaqxsykfmpvxcuxz and verified; RLS policies and indexes confirmed. No applicant data has been inserted.
+- Preview smoke checks rendered /, /api/health, /for-providers, /provider/apply and /admin/provider-applications. Build passed after wrapping authenticated routes in Suspense.
+- Authenticated application submission and admin review remain untested. The current user_roles table has one traveller role and zero admin roles; do not grant elevated access without the user explicitly identifying the first administrator.
+- Next steps: designate initial admin, test applicant submission/status and admin review with two accounts, then proceed to provider profile provisioning and listing management. Keep payments disabled.
