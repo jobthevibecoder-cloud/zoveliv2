@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -5,6 +6,7 @@ import { reviewProviderApplication } from "@/app/actions";
 export const metadata:Metadata={title:"Provider application review"};
 type Application={id:string;applicant_user_id:string;legal_name:string;public_name:string;country_code:string;region:string|null;city:string|null;contact_email:string;contact_phone:string|null;website_url:string|null;business_summary:string|null;status:string;review_message:string|null;created_at:string};
 export default async function ProviderApplicationsAdminPage(){
+ await connection();
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fadmin%2Fprovider-applications");
  const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();if(!role)notFound();
  const {data:applications,error}=await supabase.from("provider_applications").select("id,applicant_user_id,legal_name,public_name,country_code,region,city,contact_email,contact_phone,website_url,business_summary,status,review_message,created_at").order("created_at",{ascending:true}).limit(100);
