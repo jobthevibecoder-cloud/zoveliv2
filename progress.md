@@ -1,53 +1,49 @@
 # ZOVELI V2 — Progress Log
 
-Last updated: 19 December 2026
-Project: ZOVELI V2 only. Keep fully separate from legacy jobthevibecoder-cloud/zoveli (repo, deployments and database).
-Rule: read this file at the start of every ZOVELI task and update it before ending.
+Last updated: 19 December 2026. Read this file at the start of every ZOVELI task and update it before ending.
 
-## Infrastructure
-- Vercel project: zoveliv2, ID prj_rLF6na8NYTamzfhOghE2l7YNtiOG.
-- Live production URL: https://zoveliv2.vercel.app
-- Production deployment: dpl_2KWaexv1u1mdgYP1A3b6poNUaSj3 (READY).
-- GitHub repository: https://github.com/jobthevibecoder-cloud/zoveliv2 (PUBLIC; user explicitly confirmed public visibility).
-- Dedicated Supabase project: ynnddaqxsykfmpvxcuxz, eu-north-1. Never use legacy Neon Auth/database.
+## Identity and infrastructure
+- ZOVELI V2 only. Never mix with legacy jobthevibecoder-cloud/zoveli repo, deployment or data.
+- Vercel project: zoveliv2 (prj_rLF6na8NYTamzfhOghE2l7YNtiOG). Production URL: https://zoveliv2.vercel.app.
+- Production deployment dpl_2KWaexv1u1mdgYP1A3b6poNUaSj3 is READY.
+- Dedicated Supabase project: ynnddaqxsykfmpvxcuxz (eu-north-1).
+- Public GitHub source: https://github.com/jobthevibecoder-cloud/zoveliv2; branch main.
 
-## Stack and product
+## Product and stack
 - Next.js App Router, React, TypeScript, pnpm, Supabase Auth/Postgres/RLS/Storage.
-- Tourism discovery/planning platform; food is the first vertical.
-- No fabricated supply or reviews. Catalogue remains empty until genuine providers/listings are added.
-- Checkout, payments and payouts remain disabled pending complete transaction, security and compliance workflows.
+- Global tourism discovery and planning ambition; food is first vertical.
+- No fake listings/providers/reviews. Catalogue is intentionally empty until real supply is onboarded.
+- Payments, checkout and payouts stay disabled until complete transactional/legal/security workflows exist.
 
 ## Implemented
-- Responsive homepage/catalogue empty-state, provider information, sign-in/sign-up, callback, sign-out, password recovery/update, member area.
-- Legal routes: privacy, terms, cookies, provider terms, cancellations.
-- Member features include saved places, itineraries, support and privacy request intake.
-- Engineering/compliance documentation: SDLC, architecture, engineering rules, compliance register, privacy data map, known risks and guide.
-- Supabase schema: 16 RLS-enabled tables; role and provider-member helpers in private schema; storage bucket for listing media.
+- Responsive homepage/catalogue, provider information, auth signup/signin/callback/signout/password reset, member area.
+- Privacy, terms, cookies, provider terms and cancellations pages.
+- Saved places, itineraries, support and privacy request intake.
+- Docs: SDLC, architecture, engineering rules, compliance register, privacy data map, known risks and user/agent guides.
+- Supabase: 16 RLS-enabled tables, private role/member helpers, scoped listing-media storage policies.
 
-## Security and configuration
-- Browser uses Supabase publishable key only; no service-role key.
-- Vercel environment values stay in Vercel. Variable names: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, ENABLE_EXPERIMENTAL_COREPACK. Never put real values in GitHub.
-- .gitignore excludes .env* except placeholder .env.example, .vercel, node_modules, .next, build output and temporary deployment artifacts.
-- Only .env.example exists in source; it contains placeholders.
-- Repository is public by user choice. No secrets or real environment values may be committed.
+## GitHub source-of-truth
+- Full source/config/docs committed on main. Initial source commit: 23e6311860a31cf87301423a1a2b1a1d1f20518a.
+- Tree verification: 75 blobs; all app/docs/config files, progress.md and lockfile restore assets present; no bootstrap .gitkeep or temporary upload files.
+- Original pnpm-lock.yaml preserved losslessly as 32 ordered gzip/base64 parts in pnpm-lock-parts/. Rebuild using bash scripts/restore-lockfile.sh.
+- Restore verification passed from a fresh public GitHub clone: exact 133,014 bytes; SHA-256 9e96333c4bff16188a2f6301de48e5a3aa7302cdd3328544a355713ffdf94846.
+- A later commit may update this progress.md; use the latest main commit as truth.
 
-## Verification
-- pnpm typecheck, lint and build passed in source workspace.
-- Vercel production deployment is READY.
-- HTTPS smoke checks to / and /api/health on https://zoveliv2.vercel.app return HTTP 200.
-- Signup/login end-to-end still depends on Supabase redirect allow-list and email delivery configuration.
-- Legal text is pre-launch draft and needs review for the selected operating entity and markets.
+## Secrets and environment
+- Actual Vercel environment stays in Vercel only: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, ENABLE_EXPERIMENTAL_COREPACK.
+- No service-role key is configured. .env.example has placeholders only; .gitignore excludes real .env* except .env.example.
+- User explicitly wants the GitHub repository PUBLIC. Never commit real environment values/secrets.
 
-## Current GitHub synchronization
-- Public repository was initialized. Full source tree is being assembled as one main-branch commit.
-- Current staged tree includes all app routes, UI components, styles, docs, package/config files and .env.example.
-- Pending: restore and commit pnpm lockfile, ensure this progress file is included, remove bootstrap .gitkeep, create the complete source commit, then connect the EXISTING Vercel project to this repo in Vercel Settings > Git. Do not create a second Vercel project.
-- Keep branch main as Vercel's production branch. Check build and /api/health after Git integration.
-- Legacy repo jobthevibecoder-cloud/zoveli remains untouched.
+## Verification and blockers
+- Source workspace pnpm typecheck, lint and build passed before transfer. Hosted production build is READY; / and /api/health on production URL returned HTTP 200.
+- Vercel installCommand set to: bash scripts/restore-lockfile.sh && pnpm install --frozen-lockfile.
+- Existing Vercel project remains unlinked from GitHub. Current MCP tools cannot link an existing unlinked project; sandbox has no authenticated Vercel CLI. Complete one manual step: Vercel project Settings > Git > Connect Git Repository > jobthevibecoder-cloud/zoveliv2. Keep this existing project; main is the production branch. Then verify push-triggered deployment.
+- Supabase Auth E2E needs Site URL/redirect allow-list (include /auth/callback) and email delivery. Two-user RLS/E2E, mobile/accessibility coverage remain.
+- Legal pages are pre-launch drafts; counsel and operating-entity/market sign-off required.
 
-## Remaining work
-1. Complete GitHub source commit and connect existing Vercel project.
-2. Configure Supabase Auth Site URL and redirect allow-list (include /auth/callback) and email delivery; test real signup/login/reset.
-3. Run two-user RLS and privilege-escalation tests; add browser E2E, mobile, keyboard and accessibility evidence.
-4. Finish provider onboarding, verification/moderation, booking, pricing, payment, cancellation/refund and reconciliation workflows before enabling transactions.
-5. Obtain legal review, operating-entity details and launch-market approval before accepting real customers.
+## Remaining product work
+1. Connect existing Vercel project to the GitHub repo; verify automatic deployments.
+2. Configure Supabase Auth redirects/email and test signup/login/reset.
+3. Test RLS isolation and role escalation; add browser E2E, mobile, keyboard and accessibility evidence.
+4. Complete provider onboarding/verification/moderation and transactional booking/pricing/payment/refund/reconciliation before enabling money flows.
+5. Obtain counsel review and market launch approval.
