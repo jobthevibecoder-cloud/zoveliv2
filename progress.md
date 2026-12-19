@@ -131,3 +131,4 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Migration `add_provider_application_review_audit` applied and verified; reviewed_by column exists in the live database.
 - Latest preview deployment dpl_2iCiVismXeUW4XaGg7KdAsTpQa6c is READY on commit 281b4f8ed39b2fd3f26d70ade9f86105c8b56721. Build passed compilation, TypeScript and all 18 page-generation steps.
 - User browser verification of the new pending/success/error feedback is still required. PR #2 remains open; production unchanged.
+- Follow-up: aligned the committed review-audit migration filename to the exact version recorded by Supabase migration history (`20261219172340`) to prevent a duplicate migration being detected on future deploys.
