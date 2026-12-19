@@ -17,3 +17,5 @@
 
 ## Bug-report standard
 Record environment, reproduction, expected/actual result, request ID and redacted logs, owner, severity, regression test and verified fix. Re-read this file on every resumed work session.
+| V2-013 | High | Provider application workflow requires an initial trusted administrator, but user_roles currently contains no admin role. | Application intake and admin review preview built; no admin assigned. | User must explicitly identify the first admin account before role grant and admin review testing. |
+| V2-014 | High | Provider application approval does not yet provision provider membership or listing access. | Deliberately deferred from first intake phase. | Build audited provider provisioning after two-account application/review E2E tests. |
