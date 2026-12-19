@@ -10,11 +10,10 @@
 | V2-006 | High | Provider portal, provider-role provisioning and moderation not implemented. | Open | Admin-only role grants, supplier isolation and evidence review. |
 | V2-007 | High | Retention schedule, processor terms and cross-border transfer register need review. | Open | Complete schedule, agreements and transfer impact assessment. |
 | V2-008 | High | Consent banner stores a local preference; persistent consent receipt and withdrawal centre remain unfinished. | Open | Implement before analytics or non-essential trackers. |
-| V2-009 | High | Browser E2E, accessibility, mobile and live-auth test suite not yet run. | User confirmed sign-in and refresh; cross-route header-state fix is under review. | Run full browser, mobile, keyboard and accessibility coverage after preview verification. |
+| V2-009 | High | Browser E2E, accessibility, mobile and live-auth test suite not yet run. | Preview build and route smoke tests passed; signed-in browser test still pending. | Run authenticated browser, mobile, keyboard and accessibility coverage before launch. |
 | V2-010 | Medium | Listing images are illustrative placeholders; no real provider media. | Open | Add licensed provider media and moderation. |
-
 | V2-011 | Medium | Supabase leaked-password protection is disabled. | Open | Enable Auth leaked-password protection in Supabase and test password rejection. |
-| V2-012 | Medium | Shared header showed signed-out links while member page had an authenticated user. | Fix submitted in PR; preview verification pending. | Verify sign-in, cross-route navigation, refresh and sign-out in preview. |
+| V2-012 | Medium | Shared header showed signed-out links while member page had an authenticated user. | Fix is in PR #1; preview deployment READY and route smoke tests passed. | User must verify signed-in header, route changes and sign-out in a real preview browser session. |
 
 ## Bug-report standard
 Record environment, reproduction, expected/actual result, request ID and redacted logs, owner, severity, regression test and verified fix. Re-read this file on every resumed work session.

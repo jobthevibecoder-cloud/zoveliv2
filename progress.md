@@ -3,7 +3,7 @@
 Last updated: 19 December 2026. Read this file at the start of every ZOVELI task and update it before ending.
 
 ## Identity and infrastructure
-- ZOVELI V2 only. Never mix with legacy jobthevibecoder-cloud/zoveli repo, deployment or data.
+- ZOVELI V2 only. Never mix with legacy jobthevibcoder-cloud/zoveli repo, deployment or data.
 - Vercel project: zoveliv2 (prj_rLF6na8NYTamzfhOghE2l7YNtiOG). Production URL: https://zoveliv2.vercel.app.
 - Latest confirmed Git-backed production deployment before this feature branch: dpl_EFJ6VebNDsxbYpr9PwYyRMwWqwNw (READY), alias https://zoveliv2.vercel.app.
 - Dedicated Supabase project: ynnddaqxsykfmpvxcuxz (eu-north-1).
@@ -32,10 +32,10 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 
 ## Vercel Git integration — verified
 - User confirmed the existing Vercel project Settings > Git connection on 19 December 2026.
-- Vercel's Git deployment context confirms zoveliv2 is linked to GitHub repository jobthevibecoder-cloud/zoveliv2 (GitHub provider).
+- Vercel's Git deployment context confirms zoveliv2 is linked to GitHub repository jobthevibcoder-cloud/zoveliv2 (GitHub provider).
 - Existing Vercel project remains the target; no duplicate project created. Legacy projects zoveli-web and zoveli-backend remain linked only to legacy repo zoveli.
 - A new progress.md commit 0b7276446c52915bc02db257125487d9cea0510b on main automatically triggered production deployment dpl_JDtWQSBR2sWRgZy5DV5YF6kEp8cC.
-- Build metadata confirms source=git, repo jobthevibecoder-cloud/zoveliv2, branch main, commit 0b72764. Build logs confirm Vercel cloned that GitHub repo, restored the original lockfile, ran pnpm install --frozen-lockfile and completed the Next.js build.
+- Build metadata confirms source=git, repo jobthevibcoder-cloud/zoveliv2, branch main, commit 0b72764. Build logs confirm Vercel cloned that GitHub repo, restored the original lockfile, ran pnpm install --frozen-lockfile and completed the Next.js build.
 - Git-backed deployment reached READY and received production alias https://zoveliv2.vercel.app. This verifies the initial GitHub-to-Vercel automatic deployment path.
 - Environment variables remain in Vercel only: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, ENABLE_EXPERIMENTAL_COREPACK. Never copy values into GitHub.
 
@@ -61,14 +61,17 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Inspected `src/app/auth/callback/route.ts`: callback exchanges the code and redirects to a safe relative path using the incoming request origin; no hard-coded localhost found in this route.
 - Root cause was the Supabase verification email redirecting to `http://localhost:3000`. User corrected the Supabase Auth URL configuration; the confirmation link now works and user successfully completed password sign-in.
 
-
 ## Auth navigation and profile settings — 19 December 2026
 - User confirmed production password sign-in succeeds and the member page survives a full refresh. Email resend/reset testing was rate-limited by Supabase's built-in email quota.
 - Screenshot showed the member page greeting the signed-in user and offering Sign out, while the shared header still displayed Sign in / Join ZOVELI. Root cause: the root layout hard-coded the logged-out header and never subscribed to auth-state changes; this was not evidence of a lost Supabase session.
-- Feature branch: feat/session-aware-navigation-profile-settings, based on main commit 0aae0ebefad2323c293466e8362ca9de88e8e912. Changes are submitted through a PR; production has not been changed by this branch.
-- Added an auth-aware site header: verified initial user state is loaded server-side with Supabase getUser; the client header tracks INITIAL_SESSION, SIGNED_IN, SIGNED_OUT and token changes through onAuthStateChange.
+- Feature branch: feat/session-aware-navigation-profile-settings, based on main commit 0aae0ebefad2323c293466e8362ca9de88e8e912. PR #1 remains open; production has not been changed by this branch.
+- Added an auth-aware site header: a server component reads the verified initial user with Supabase getUser inside a Suspense boundary; the client header tracks INITIAL_SESSION, SIGNED_IN, SIGNED_OUT and token changes through onAuthStateChange.
 - Updated proxy.ts to forward response headers returned with Supabase cookie refreshes, in addition to updating request and response cookies.
 - Added an authenticated profile display-name editor. It validates 2–80 characters server-side and updates only the signed-in user's profiles row. Existing profiles SELECT/UPDATE RLS policies bind access to auth.uid(); no schema migration, privileged key or broad policy was added.
 - Supabase database check: public profiles has one row; listings, saved_places, itineraries and itinerary_items have zero rows. Catalogue remains intentionally empty until real providers are onboarded.
 - Supabase Security Advisor reports leaked-password protection is disabled. This dashboard-level setting remains open for user configuration.
-- Preview build and browser verification of auth navigation/profile editing are pending. No production rollout is claimed until preview checks pass and the PR is merged.
+- The first preview build found an untyped auth callback; the second found the root-layout cookie lookup outside Suspense. Both issues were corrected in the next commits.
+- Final preview deployment dpl_AkmhRLwrzqhpw6GHUD2r5JnuZJM7 reached READY on commit 4481dc10f54ef4b353588e3e0f7b960a55cc30df. Preview: https://zoveliv2-hv9qm8bcx-jobs-projects-b063fe64.vercel.app.
+- The final build passed compilation, TypeScript, page-data collection and generation of all 16 static pages. Route smoke tests returned HTTP 200 for /, /api/health, /sign-in, /member and /cancellations; /cancellations was served from prerender cache.
+- The preview fetch did not carry the user's authenticated browser cookies, so it does not prove the signed-in header or profile editor in an actual browser session. User verification remains necessary.
+- No production rollout is claimed. Next action: user tests password sign-in in the preview, navigation among Discover/My days/For providers, sign-out, and profile display-name save; then review/merge and verify production.
