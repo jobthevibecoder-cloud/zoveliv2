@@ -53,7 +53,6 @@ export async function createSupportCase(formData: FormData) {
   revalidatePath("/member");
 }
 
-
 type ProfileActionState = {
   status: "idle" | "success" | "error";
   message: string;
@@ -65,7 +64,7 @@ export async function updateProfileAction(
 ): Promise<ProfileActionState> {
   const displayName = String(formData.get("displayName") || "")
     .normalize("NFKC")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 
   if (displayName.length < 2 || displayName.length > 80) {

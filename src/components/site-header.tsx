@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
 export function SiteHeader({ initiallySignedIn }: { initiallySignedIn: boolean }) {
@@ -9,9 +10,11 @@ export function SiteHeader({ initiallySignedIn }: { initiallySignedIn: boolean }
 
   useEffect(() => {
     const supabase = createClient();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsSignedIn(Boolean(session?.user));
-    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event: AuthChangeEvent, session: Session | null) => {
+        setIsSignedIn(Boolean(session?.user));
+      }
+    );
 
     return () => subscription.unsubscribe();
   }, []);
