@@ -7,7 +7,7 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Vercel project: zoveliv2 (prj_rLF6na8NYTamzfhOghE2l7YNtiOG). Production URL: https://zoveliv2.vercel.app.
 - Latest confirmed Git-backed production deployment before this feature branch: dpl_EFJ6VebNDsxbYpr9PwYyRMwWqwNw (READY), alias https://zoveliv2.vercel.app.
 - Dedicated Supabase project: ynnddaqxsykfmpvxcuxz (eu-north-1).
-- Public GitHub source: https://github.com/jobthevibecoder-cloud/zoveliv2; branch main.
+- Public GitHub source: https://github.com/jobthevibcoder-cloud/zoveliv2; branch main.
 
 ## Product and stack
 - Next.js App Router, React, TypeScript, pnpm, Supabase Auth/Postgres/RLS/Storage.
@@ -32,10 +32,10 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 
 ## Vercel Git integration — verified
 - User confirmed the existing Vercel project Settings > Git connection on 19 December 2026.
-- Vercel's Git deployment context confirms zoveliv2 is linked to GitHub repository jobthevibcoder-cloud/zoveliv2 (GitHub provider).
+- Vercel's Git deployment context confirms zoveliv2 is linked to GitHub repository jobthevibecoder-cloud/zoveliv2 (GitHub provider).
 - Existing Vercel project remains the target; no duplicate project created. Legacy projects zoveli-web and zoveli-backend remain linked only to legacy repo zoveli.
 - A new progress.md commit 0b7276446c52915bc02db257125487d9cea0510b on main automatically triggered production deployment dpl_JDtWQSBR2sWRgZy5DV5YF6kEp8cC.
-- Build metadata confirms source=git, repo jobthevibcoder-cloud/zoveliv2, branch main, commit 0b72764. Build logs confirm Vercel cloned that GitHub repo, restored the original lockfile, ran pnpm install --frozen-lockfile and completed the Next.js build.
+- Build metadata confirms source=git, repo jobthevibecoder-cloud/zoveliv2, branch main, commit 0b72764. Build logs confirm Vercel cloned that GitHub repo, restored the original lockfile, ran pnpm install --frozen-lockfile and completed the Next.js build.
 - Git-backed deployment reached READY and received production alias https://zoveliv2.vercel.app. This verifies the initial GitHub-to-Vercel automatic deployment path.
 - Environment variables remain in Vercel only: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, ENABLE_EXPERIMENTAL_COREPACK. Never copy values into GitHub.
 
@@ -70,8 +70,17 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Added an authenticated profile display-name editor. It validates 2–80 characters server-side and updates only the signed-in user's profiles row. Existing profiles SELECT/UPDATE RLS policies bind access to auth.uid(); no schema migration, privileged key or broad policy was added.
 - Supabase database check: public profiles has one row; listings, saved_places, itineraries and itinerary_items have zero rows. Catalogue remains intentionally empty until real providers are onboarded.
 - Supabase Security Advisor reports leaked-password protection is disabled. This dashboard-level setting remains open for user configuration.
-- The first preview build found an untyped auth callback; the second found the root-layout cookie lookup outside Suspense. Both issues were corrected in the next commits.
-- Final preview deployment dpl_AkmhRLwrzqhpw6GHUD2r5JnuZJM7 reached READY on commit 4481dc10f54ef4b353588e3e0f7b960a55cc30df. Preview: https://zoveliv2-hv9qm8bcx-jobs-projects-b063fe64.vercel.app.
+- The first preview build found an untyped auth callback; the second found the root-layout cookie lookup outside Suspense. Both were corrected in the next commits.
+- Preview deployment dpl_AkmhRLwrzqhpw6GHUD2r5JnuZJM7 reached READY on commit 4481dc10f54ef4b353588e3e0f7b960a55cc30df. Preview: https://zoveliv2-hv9qm8bcx-jobs-projects-b063fe64.vercel.app.
 - The final build passed compilation, TypeScript, page-data collection and generation of all 16 static pages. Route smoke tests returned HTTP 200 for /, /api/health, /sign-in, /member and /cancellations; /cancellations was served from prerender cache.
 - The preview fetch did not carry the user's authenticated browser cookies, so it does not prove the signed-in header or profile editor in an actual browser session. User verification remains necessary.
 - No production rollout is claimed. Next action: user tests password sign-in in the preview, navigation among Discover/My days/For providers, sign-out, and profile display-name save; then review/merge and verify production.
+
+## Itinerary date and editing — 19 December 2026
+- Added an optional service-date field to My days creation and persisted it to the existing itineraries.service_date column.
+- Added per-itinerary editing for title and date. Server actions validate UUIDs, normalize and bound titles, validate real ISO calendar dates, require a verified signed-in user, and filter updates by itinerary id and current user's id. Existing RLS stays enabled.
+- No schema migration and no production database writes were made. Catalogue remains empty until genuine providers are onboarded.
+- Preview deployment dpl_8BuLLTBrjqrawmvfUXSTJeTqWNDD reached READY on commit 3a5d03dcb871baf415b4660562268b9b60ee02ff. Preview URL: https://zoveliv2-8wzux3bjn-jobs-projects-b063fe64.vercel.app.
+- Build passed compilation, TypeScript, page-data collection and route generation. Smoke tests returned HTTP 200 for /, /api/health, /sign-in, /member and /cancellations.
+- Authenticated browser interactions (header navigation, profile saving, itinerary create/edit persistence) still require user verification. The smoke fetch did not include the user's authenticated browser cookies.
+- PR #1 remains open; main and production are unchanged. Next step is user preview testing, then review/merge only after confirmation.
