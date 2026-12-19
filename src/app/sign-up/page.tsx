@@ -1,0 +1,1 @@
+import type { Metadata } from "next";import { AuthPanel } from "@/components/auth-panel";export const metadata: Metadata = { title: "Create account" };export default function SignUpPage(){return <main className="auth-page"><AuthPanel mode="sign-up"/></main>;}

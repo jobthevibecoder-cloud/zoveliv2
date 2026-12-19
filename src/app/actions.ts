@@ -1,0 +1,54 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export async function savePlace(formData: FormData) {
+  const listingId = String(formData.get("listingId") || "");
+  if (!/^[0-9a-f-]{36}$/i.test(listingId)) throw new Error("Invalid listing reference.");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in?next=%2Fmember");
+  const { error } = await supabase.from("saved_places").upsert(
+    { user_id: user.id, listing_id: listingId },
+    { onConflict: "user_id,listing_id", ignoreDuplicates: true }
+  );
+  if (error) throw new Error("Could not save this place. Please retry.");
+  revalidatePath("/");
+  revalidatePath("/member");
+}
+
+export async function createDay(formData: FormData) {
+  const title = String(formData.get("title") || "My day").trim().slice(0, 80) || "My day";
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in?next=%2Fmember");
+  const { error } = await supabase.from("itineraries").insert({ user_id: user.id, title });
+  if (error) throw new Error("Could not create your day. Please retry.");
+  revalidatePath("/member");
+}
+
+export async function requestPrivacyAction(formData: FormData) {
+  const type = String(formData.get("requestType") || "access");
+  const allowed = new Set(["access", "export", "rectification", "erasure", "objection", "restriction", "portability", "complaint"]);
+  if (!allowed.has(type)) throw new Error("Invalid request type.");
+  const details = String(formData.get("details") || "").trim().slice(0, 3000);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in?next=%2Fmember");
+  const { error } = await supabase.from("privacy_requests").insert({ user_id: user.id, request_type: type, details, status: "received" });
+  if (error) throw new Error("Could not submit your privacy request. Please retry.");
+  revalidatePath("/member");
+}
+
+export async function createSupportCase(formData: FormData) {
+  const subject = String(formData.get("subject") || "").trim().slice(0, 120);
+  const message = String(formData.get("message") || "").trim().slice(0, 3000);
+  if (subject.length < 3 || message.length < 10) throw new Error("Please add a subject and more detail.");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in?next=%2Fmember");
+  const { error } = await supabase.from("support_cases").insert({ user_id: user.id, category: "general", subject, message, status: "open" });
+  if (error) throw new Error("Could not send your message. Please retry.");
+  revalidatePath("/member");
+}
