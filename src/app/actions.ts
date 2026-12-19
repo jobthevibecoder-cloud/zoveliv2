@@ -13,6 +13,7 @@ function optionalServiceDate(formData: FormData): string | null {
 }
 type ProfileActionState={status:"idle"|"success"|"error";message:string};
 export type ProviderApplicationActionState={status:"idle"|"success"|"error";message:string};
+export type ProviderReviewActionState={status:"idle"|"success"|"error";message:string};
 function clean(value:FormDataEntryValue|null,max:number){return String(value||"").normalize("NFKC").replace(/\s+/g," ").trim().slice(0,max);}
 
 export async function savePlace(formData:FormData){
@@ -64,11 +65,19 @@ export async function createProviderApplicationAction(_previousState:ProviderApp
  if(error?.code==="23505")return {status:"error",message:"You already have an application awaiting review. Check its status below."};
  if(error)return {status:"error",message:"We could not submit your application. Please try again."};revalidatePath("/provider/apply");return {status:"success",message:"Application submitted. Our team will review it and update its status here."};
 }
-export async function reviewProviderApplication(formData:FormData){
+export async function reviewProviderApplication(_previousState:ProviderReviewActionState,formData:FormData):Promise<ProviderReviewActionState>{
  const applicationId=String(formData.get("applicationId")||"");const status=String(formData.get("status")||"");const reviewMessage=clean(formData.get("reviewMessage"),1000)||null;
- if(!/^[0-9a-f-]{36}$/i.test(applicationId))throw new Error("Invalid application reference.");if(!["needs_information","approved","rejected"].includes(status))throw new Error("Invalid review decision.");
- const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in");
- const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();if(!role)throw new Error("Administrator access is required.");
- const {data:updated,error}=await supabase.from("provider_applications").update({status,review_message:reviewMessage,reviewed_at:status==="needs_information"?null:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",applicationId).select("id").maybeSingle();
- if(error||!updated)throw new Error("Could not update this application.");revalidatePath("/admin/provider-applications");revalidatePath("/provider/apply");
+ if(!/^[0-9a-f-]{36}$/i.test(applicationId))return {status:"error",message:"This application reference is invalid. Refresh and try again."};
+ if(!["needs_information","approved","rejected"].includes(status))return {status:"error",message:"Choose a valid review decision."};
+ const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
+ const {data:role,error:roleError}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();
+ if(roleError||!role)return {status:"error",message:"Administrator access is required to review applications."};
+ const reviewedAt=new Date().toISOString();
+ const {data:updated,error}=await supabase.from("provider_applications").update({status,review_message:reviewMessage,reviewed_at:reviewedAt,reviewed_by:user.id,updated_at:reviewedAt}).eq("id",applicationId).select("id").maybeSingle();
+ if(error)return {status:"error",message:"The decision could not be saved. Check your connection and try again."};
+ if(!updated)return {status:"error",message:"No application was updated. Refresh the queue and check whether it still exists."};
+ revalidatePath("/admin/provider-applications");revalidatePath("/provider/apply");
+ const label=status==="approved"?"approved":status==="rejected"?"rejected":"marked as needing more information";
+ return {status:"success",message:"Decision saved. This application is now "+label+"."};
 }
