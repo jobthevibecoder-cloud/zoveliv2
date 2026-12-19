@@ -114,3 +114,11 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Smoke routes: /, /api/health, /for-providers, /provider/apply and /admin/provider-applications.
 - No provider applications have been submitted; no admin role exists yet. Do not elevate a user until the owner explicitly identifies the first administrator.
 - Authenticated submission and admin moderation remain pending two-account browser testing.
+
+## Provider application security refinement — 19 December 2026
+- Added and applied `tighten_provider_application_insert_policy`; applicant inserts must have `review_message IS NULL` and `reviewed_at IS NULL`, preventing applicant-supplied reviewer metadata.
+- Verified the live INSERT policy via `pg_policies`; the two provider-application migrations are present in Supabase migration history.
+- Latest preview deployment dpl_6HyGt2acX3xwLSCaDsTGhpgndf2T is READY on commit 98a9abcefbf53763bdd6e52eb1d2a3545edb8e9b. Build passed compile, TypeScript, and generation of all 18 pages.
+- Latest preview smoke checks rendered /, /api/health, /for-providers, /provider/apply and /admin/provider-applications.
+- PR #2 is mergeable and 8 commits ahead of main, 0 behind. Authenticated submission/review testing is still pending.
+- Supabase currently has one traveller role and no admin role. The owner must explicitly designate the initial admin before the review queue can be used.
