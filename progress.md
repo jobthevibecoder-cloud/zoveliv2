@@ -53,3 +53,11 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 2. Test RLS isolation and role escalation; add browser E2E, mobile, keyboard and accessibility evidence.
 3. Complete provider onboarding/verification/moderation and transactional booking/pricing/payment/refund/reconciliation before enabling money flows.
 4. Obtain counsel review and market launch approval.
+
+## Production signup verification issue — 19 December 2026
+- User successfully reached the public production site through Cloudflare One Client and submitted signup; Supabase delivered the confirmation email.
+- User reports the confirmation link redirects to localhost and fails to connect.
+- Inspected `src/components/auth-panel.tsx`: signup passes `emailRedirectTo: window.location.origin + "/auth/callback?next=/member"`, so the deployed browser should request the production origin when signup is performed on the production domain.
+- Inspected `src/app/auth/callback/route.ts`: callback exchanges the code and redirects to a safe relative path using the incoming request origin; no hard-coded localhost found in this route.
+- Likely remaining causes are Supabase Auth Site URL / allowed redirect URL configuration or a custom Confirm Signup email template using `{{ .SiteURL }}` instead of `{{ .ConfirmationURL }}` / `{{ .RedirectTo }}`. Need inspect Supabase URL Configuration and the exact email link/template before changing app code.
+- No code, Supabase settings, user records, or deployments changed during this investigation. Signup verification remains blocked pending redirect configuration diagnosis.
