@@ -84,3 +84,8 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Build passed compilation, TypeScript, page-data collection and route generation. Smoke tests returned HTTP 200 for /, /api/health, /sign-in, /member and /cancellations.
 - Authenticated browser interactions (header navigation, profile saving, itinerary create/edit persistence) still require user verification. The smoke fetch did not include the user's authenticated browser cookies.
 - PR #1 remains open; main and production are unchanged. Next step is user preview testing, then review/merge only after confirmation.
+
+## User preview acceptance — 19 December 2026
+- User tested the latest feature preview after signing in and explicitly confirmed the previously reported navigation/session issue is fixed ("yup its fixed").
+- This is user-confirmed browser verification of session persistence/navigation; no claim is made yet about independent RLS isolation, profile update edge cases or production rollout.
+- Next release step: inspect the complete feature-branch diff and checks, create/confirm the PR against main, merge only after review, then verify the Git-backed production deployment. After release, prioritize provider onboarding and a controlled real-listing catalogue workflow; keep payments disabled.
