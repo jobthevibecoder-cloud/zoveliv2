@@ -132,3 +132,14 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Latest preview deployment dpl_2iCiVismXeUW4XaGg7KdAsTpQa6c is READY on commit 281b4f8ed39b2fd3f26d70ade9f86105c8b56721. Build passed compilation, TypeScript and all 18 page-generation steps.
 - User browser verification of the new pending/success/error feedback is still required. PR #2 remains open; production unchanged.
 - Follow-up: aligned the committed review-audit migration filename to the exact version recorded by Supabase migration history (`20261219172340`) to prevent a duplicate migration being detected on future deploys.
+
+## Provider review acceptance and release — 19 December 2026
+- User designated their existing authenticated account as the initial ZOVELI V2 administrator; verified the account's `admin` role in the dedicated Supabase project. This supersedes the earlier notes saying no admin had been assigned.
+- User tested provider application submission and administrator review, including saving a decision, and explicitly confirmed: "works end to end".
+- Fixed the review form's missing feedback: it now disables the submit button while pending, shows success/error feedback, and refreshes the admin queue after success.
+- Review action verifies the authenticated admin role server-side, validates decision and application UUID, saves status/message, and records `reviewed_at` and `reviewed_by`. The live audit column exists in Supabase.
+- Supabase migrations for provider applications, insert-policy tightening, and review audit are applied to project `ynnddaqxsykfmpvxcuxz`. Applicant RLS is scoped to own rows; only admins can review.
+- PR #2 (`Provider applications and admin review workflow`) was reviewed and squash-merged into main. Merge commit: `e226649b3728b2447b891101b2fc531c08da2283`.
+- Vercel automatically started production deployment `dpl_DeMr3jcPWWSRkmhnBqHHYbJkWaQM` from the merge commit; deployment verification is pending. The current production alias must not be considered updated until Vercel reports READY.
+- Provider application approval does not automatically create provider membership or publish listings. Next product milestone: audited provider account provisioning and provider profile/listing management. Keep bookings/payments/payouts disabled until their complete workflows and controls exist.
+- Outstanding quality work: independent two-account RLS isolation tests, broader browser/mobile/accessibility tests, production route smoke tests after deployment, and legal/operating-market review.
