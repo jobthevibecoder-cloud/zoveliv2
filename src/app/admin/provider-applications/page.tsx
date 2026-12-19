@@ -1,11 +1,13 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { reviewProviderApplication } from "@/app/actions";
 export const metadata:Metadata={title:"Provider application review"};
 type Application={id:string;applicant_user_id:string;legal_name:string;public_name:string;country_code:string;region:string|null;city:string|null;contact_email:string;contact_phone:string|null;website_url:string|null;business_summary:string|null;status:string;review_message:string|null;created_at:string};
-export default async function ProviderApplicationsAdminPage(){
+export default function ProviderApplicationsAdminPage(){return <Suspense fallback={<main className="member-page"><p className="muted">Loading applications…</p></main>}><ProviderApplicationsContent/></Suspense>}
+async function ProviderApplicationsContent(){
  await connection();
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fadmin%2Fprovider-applications");
  const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();if(!role)notFound();

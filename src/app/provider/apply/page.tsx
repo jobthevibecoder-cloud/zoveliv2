@@ -1,12 +1,14 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProviderApplicationForm } from "@/components/provider-application-form";
 export const metadata:Metadata={title:"Provider application"};
 type Application={id:string;public_name:string;status:string;review_message:string|null;created_at:string};
 const labels:Record<string,string>={pending_review:"Awaiting review",needs_information:"More information requested",approved:"Application approved",rejected:"Application not approved"};
-export default async function ProviderApplyPage(){
+export default function ProviderApplyPage(){return <Suspense fallback={<main className="member-page"><p className="muted">Loading provider application…</p></main>}><ProviderApplyContent/></Suspense>}
+async function ProviderApplyContent(){
  await connection();
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fprovider%2Fapply");
  const {data:applications,error}=await supabase.from("provider_applications").select("id,public_name,status,review_message,created_at").eq("applicant_user_id",user.id).order("created_at",{ascending:false}).limit(10);
