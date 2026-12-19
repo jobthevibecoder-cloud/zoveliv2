@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import "./globals.css";
 import { ConsentBanner } from "@/components/consent-banner";
+import { SiteHeaderServer } from "@/components/site-header-server";
 
 export const metadata: Metadata = {
   title: { default: "ZOVELI — Discover a place. Build your day.", template: "%s · ZOVELI" },
@@ -11,13 +13,25 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6f3ec" };
 
+function HeaderFallback() {
+  return (
+    <header className="site-header" aria-label="Loading navigation">
+      <Link href="/" className="brand"><span className="brand-mark">Z</span><span>ZOVELI</span></Link>
+      <nav aria-label="Main navigation">
+        <Link href="/#discover">Discover</Link>
+        <Link href="/sign-in?next=%2Fmember">My days</Link>
+        <Link href="/for-providers">For providers</Link>
+      </nav>
+      <div className="header-actions"><span className="muted">Your ZOVELI space</span></div>
+    </header>
+  );
+}
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body>
-    <header className="site-header">
-      <Link href="/" className="brand"><span className="brand-mark">Z</span><span>ZOVELI</span></Link>
-      <nav aria-label="Main navigation"><Link href="/#discover">Discover</Link><Link href="/member">My days</Link><Link href="/for-providers">For providers</Link></nav>
-      <div className="header-actions"><Link className="button button-quiet" href="/sign-in">Sign in</Link><Link className="button button-primary" href="/sign-up">Join ZOVELI</Link></div>
-    </header>
+    <Suspense fallback={<HeaderFallback />}>
+      <SiteHeaderServer />
+    </Suspense>
     {children}
     <footer className="site-footer">
       <div className="footer-main">
