@@ -5,7 +5,7 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 ## Identity and infrastructure
 - ZOVELI V2 only. Never mix with legacy jobthevibecoder-cloud/zoveli repo, deployment or data.
 - Vercel project: zoveliv2 (prj_rLF6na8NYTamzfhOghE2l7YNtiOG). Production URL: https://zoveliv2.vercel.app.
-- Latest Git-backed production deployment: dpl_JDtWQSBR2sWRgZy5DV5YF6kEp8cC (READY), alias https://zoveliv2.vercel.app.
+- Latest confirmed Git-backed production deployment before this feature branch: dpl_EFJ6VebNDsxbYpr9PwYyRMwWqwNw (READY), alias https://zoveliv2.vercel.app.
 - Dedicated Supabase project: ynnddaqxsykfmpvxcuxz (eu-north-1).
 - Public GitHub source: https://github.com/jobthevibecoder-cloud/zoveliv2; branch main.
 
@@ -59,5 +59,16 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - User reports the confirmation link redirects to localhost and fails to connect.
 - Inspected `src/components/auth-panel.tsx`: signup passes `emailRedirectTo: window.location.origin + "/auth/callback?next=/member"`, so the deployed browser should request the production origin when signup is performed on the production domain.
 - Inspected `src/app/auth/callback/route.ts`: callback exchanges the code and redirects to a safe relative path using the incoming request origin; no hard-coded localhost found in this route.
-- Likely remaining causes are Supabase Auth Site URL / allowed redirect URL configuration or a custom Confirm Signup email template using `{{ .SiteURL }}` instead of `{{ .ConfirmationURL }}` / `{{ .RedirectTo }}`. Need inspect Supabase URL Configuration and the exact email link/template before changing app code.
-- No code, Supabase settings, user records, or deployments changed during this investigation. Signup verification remains blocked pending redirect configuration diagnosis.
+- Root cause was the Supabase verification email redirecting to `http://localhost:3000`. User corrected the Supabase Auth URL configuration; the confirmation link now works and user successfully completed password sign-in.
+
+
+## Auth navigation and profile settings — 19 December 2026
+- User confirmed production password sign-in succeeds and the member page survives a full refresh. Email resend/reset testing was rate-limited by Supabase's built-in email quota.
+- Screenshot showed the member page greeting the signed-in user and offering Sign out, while the shared header still displayed Sign in / Join ZOVELI. Root cause: the root layout hard-coded the logged-out header and never subscribed to auth-state changes; this was not evidence of a lost Supabase session.
+- Feature branch: feat/session-aware-navigation-profile-settings, based on main commit 0aae0ebefad2323c293466e8362ca9de88e8e912. Changes are submitted through a PR; production has not been changed by this branch.
+- Added an auth-aware site header: verified initial user state is loaded server-side with Supabase getUser; the client header tracks INITIAL_SESSION, SIGNED_IN, SIGNED_OUT and token changes through onAuthStateChange.
+- Updated proxy.ts to forward response headers returned with Supabase cookie refreshes, in addition to updating request and response cookies.
+- Added an authenticated profile display-name editor. It validates 2–80 characters server-side and updates only the signed-in user's profiles row. Existing profiles SELECT/UPDATE RLS policies bind access to auth.uid(); no schema migration, privileged key or broad policy was added.
+- Supabase database check: public profiles has one row; listings, saved_places, itineraries and itinerary_items have zero rows. Catalogue remains intentionally empty until real providers are onboarded.
+- Supabase Security Advisor reports leaked-password protection is disabled. This dashboard-level setting remains open for user configuration.
+- Preview build and browser verification of auth navigation/profile editing are pending. No production rollout is claimed until preview checks pass and the PR is merged.

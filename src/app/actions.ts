@@ -52,3 +52,43 @@ export async function createSupportCase(formData: FormData) {
   if (error) throw new Error("Could not send your message. Please retry.");
   revalidatePath("/member");
 }
+
+
+type ProfileActionState = {
+  status: "idle" | "success" | "error";
+  message: string;
+};
+
+export async function updateProfileAction(
+  _previousState: ProfileActionState,
+  formData: FormData
+): Promise<ProfileActionState> {
+  const displayName = String(formData.get("displayName") || "")
+    .normalize("NFKC")
+    .replace(/\\s+/g, " ")
+    .trim();
+
+  if (displayName.length < 2 || displayName.length > 80) {
+    return { status: "error", message: "Use a display name between 2 and 80 characters." };
+  }
+
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return { status: "error", message: "Your session has expired. Sign in again before saving." };
+  }
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .update({ display_name: displayName, updated_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .select("user_id")
+    .maybeSingle();
+
+  if (error || !profile) {
+    return { status: "error", message: "We could not save your profile. Refresh the page and try again." };
+  }
+
+  revalidatePath("/member");
+  return { status: "success", message: "Your profile has been updated." };
+}
