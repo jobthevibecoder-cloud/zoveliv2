@@ -105,3 +105,12 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Preview smoke checks rendered /, /api/health, /for-providers, /provider/apply and /admin/provider-applications. Build passed after wrapping authenticated routes in Suspense.
 - Authenticated application submission and admin review remain untested. The current user_roles table has one traveller role and zero admin roles; do not grant elevated access without the user explicitly identifying the first administrator.
 - Next steps: designate initial admin, test applicant submission/status and admin review with two accounts, then proceed to provider profile provisioning and listing management. Keep payments disabled.
+
+## Provider application preview branch — 19 December 2026
+- PR #2: https://github.com/jobthevibcoder-cloud/zoveliv2/pull/2, branch feat/provider-application-review.
+- Added a Supabase RLS-protected provider_applications table and application submission/status flow; admin-only queue can review and set needs_information, approved or rejected.
+- The schema migration is tracked at supabase/migrations/20261219170000_create_provider_applications.sql and was applied to the dedicated V2 Supabase project.
+- Preview build dpl_8GzR97aW3Ts8VYe83263SexRUghw reached READY on commit 6bd0418ef8332893b133d9362d98f3b0a2a590ce after authenticated pages were wrapped in Suspense.
+- Smoke routes: /, /api/health, /for-providers, /provider/apply and /admin/provider-applications.
+- No provider applications have been submitted; no admin role exists yet. Do not elevate a user until the owner explicitly identifies the first administrator.
+- Authenticated submission and admin moderation remain pending two-account browser testing.
