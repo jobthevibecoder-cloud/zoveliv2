@@ -156,3 +156,13 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Vercel preview `dpl_9gRA7xNogKVa6V4yT1YECBLLa5Lz` is READY on branch commit `f4cbfd1ba29c669e68356e8fa8705319c1de2139`. Build compiled and passed TypeScript after fixing a missing Link import. Preview route smoke checks returned page titles for /, /api/health, /for-providers, /provider/apply, /provider and /admin/provider-applications.
 - The preview smoke fetch did not carry authenticated browser cookies. Admin activation (with an approved application), provider profile save, listing create/edit, and cross-account ownership denial still require browser/E2E testing. Do not merge to main until user accepts the preview.
 - Next action: user tests activation on an approved application, then tests provider profile and listing flows; follow with two-account RLS isolation checks and admin listing moderation. Keep provider verification and public publication separate; payments remain disabled.
+
+## Provider onboarding PR and security check — 19 December 2026
+- Opened PR #3: https://github.com/jobthevibecoder-cloud/zoveliv2/pull/3 (7 commits ahead of main, 0 behind; 13 files changed).
+- Latest PR preview deployment dpl_DQ9DjHFEcJMDcxi9zNxzd6YuZnQG is READY on branch commit 50d1a063af1eaf3b5c610539df13b6b1771a95e4. Preview URL: https://zoveliv2-exe5ctrtg-jobs-projects-b063fe64.vercel.app.
+- Final preview route smoke requests rendered pages for /, /api/health, /for-providers, /provider/apply, /provider and /admin/provider-applications.
+- Security negative test invoked the public provisioning RPC without an authenticated JWT identity; the database raised insufficient_privilege and the test passed. Function ACLs also confirm authenticated EXECUTE and no anon EXECUTE.
+- RLS/column grant verification confirms provider owner/manager profile update scope and provider listing writes restricted to draft/pending_review, non-demo, unpublished food listings for the matching non-suspended provider. Provider cannot modify verification/status, is_demo or country ownership columns.
+- No provider, membership or listing rows created. Existing application `kwa mato` remains `needs_information` with provider_id/provisioned_at/provisioned_by NULL. No activation performed.
+- Browser test remains required with an authenticated admin session: approve a genuine/intentional application, activate it, then sign in as the applicant and verify workspace/profile/listing creation/editing. Two-account cross-provider denial is still required.
+- PR #3 is not merged; production remains unchanged. Keep business verification and public listing publication as separate admin gates; no payments.
