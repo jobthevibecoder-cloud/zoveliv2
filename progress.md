@@ -105,3 +105,30 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Preview smoke checks rendered /, /api/health, /for-providers, /provider/apply and /admin/provider-applications. Build passed after wrapping authenticated routes in Suspense.
 - Authenticated application submission and admin review remain untested. The current user_roles table has one traveller role and zero admin roles; do not grant elevated access without the user explicitly identifying the first administrator.
 - Next steps: designate initial admin, test applicant submission/status and admin review with two accounts, then proceed to provider profile provisioning and listing management. Keep payments disabled.
+
+## Provider application preview branch — 19 December 2026
+- PR #2: https://github.com/jobthevibcoder-cloud/zoveliv2/pull/2, branch feat/provider-application-review.
+- Added a Supabase RLS-protected provider_applications table and application submission/status flow; admin-only queue can review and set needs_information, approved or rejected.
+- The schema migration is tracked at supabase/migrations/20261219170000_create_provider_applications.sql and was applied to the dedicated V2 Supabase project.
+- Preview build dpl_8GzR97aW3Ts8VYe83263SexRUghw reached READY on commit 6bd0418ef8332893b133d9362d98f3b0a2a590ce after authenticated pages were wrapped in Suspense.
+- Smoke routes: /, /api/health, /for-providers, /provider/apply and /admin/provider-applications.
+- No provider applications have been submitted; no admin role exists yet. Do not elevate a user until the owner explicitly identifies the first administrator.
+- Authenticated submission and admin moderation remain pending two-account browser testing.
+
+## Provider application security refinement — 19 December 2026
+- Added and applied `tighten_provider_application_insert_policy`; applicant inserts must have `review_message IS NULL` and `reviewed_at IS NULL`, preventing applicant-supplied reviewer metadata.
+- Verified the live INSERT policy via `pg_policies`; the two provider-application migrations are present in Supabase migration history.
+- Latest preview deployment dpl_6HyGt2acX3xwLSCaDsTGhpgndf2T is READY on commit 98a9abcefbf53763bdd6e52eb1d2a3545edb8e9b. Build passed compile, TypeScript, and generation of all 18 pages.
+- Latest preview smoke checks rendered /, /api/health, /for-providers, /provider/apply and /admin/provider-applications.
+- PR #2 is mergeable and 8 commits ahead of main, 0 behind. Authenticated submission/review testing is still pending.
+- Supabase currently has one traveller role and no admin role. The owner must explicitly designate the initial admin before the review queue can be used.
+
+## Admin review responsiveness fix — 19 December 2026
+- User reported that Save review decision appeared unresponsive. Inspected the actual server action and queried the live application row.
+- The database confirmed the action had in fact executed: application "kwa mato" was updated to `needs_information` with the applicant-facing review message persisted. The UI lacked pending/success/error feedback, making a successful save look like a dead button; the screenshot's earlier REJECTED label was stale relative to the latest database row.
+- Updated review action to return structured success/error state instead of throwing generic errors; added a client review form with a disabled "Saving decision…" state, visible result message, and refresh after success.
+- Added `reviewed_by` FK to auth.users and changed review timestamps to be recorded for every decision, including requests for more information.
+- Migration `add_provider_application_review_audit` applied and verified; reviewed_by column exists in the live database.
+- Latest preview deployment dpl_2iCiVismXeUW4XaGg7KdAsTpQa6c is READY on commit 281b4f8ed39b2fd3f26d70ade9f86105c8b56721. Build passed compilation, TypeScript and all 18 page-generation steps.
+- User browser verification of the new pending/success/error feedback is still required. PR #2 remains open; production unchanged.
+- Follow-up: aligned the committed review-audit migration filename to the exact version recorded by Supabase migration history (`20261219172340`) to prevent a duplicate migration being detected on future deploys.
