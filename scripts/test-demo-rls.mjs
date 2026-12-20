@@ -39,13 +39,13 @@ async function main() {
   assert.equal(blockedPublish.error?.code,"23514","admin cannot publish a listing before independent food-detail verification");
   const incompleteVerification = await admin.client.rpc("review_food_listing_details",{
     p_listing_id:pendingDemoListingId,p_decision:"verified",
-    p_checks:{business_identity:true,physical_location:true,food_menu:true,operating_hours:true,price_accuracy:true,food_safety:false},
+    p_checks:{business_identity:true,physical_location:true,food_menu:true,operating_hours:true,price_accuracy:true,visit_duration:true,food_safety:false},
     p_notes:"DEMO ONLY: food safety check intentionally incomplete."
   });
   assert.equal(incompleteVerification.error?.code,"23514","food verification cannot pass with an incomplete checklist");
   const verifiedDetails = await admin.client.rpc("review_food_listing_details",{
     p_listing_id:pendingDemoListingId,p_decision:"verified",
-    p_checks:{business_identity:true,physical_location:true,food_menu:true,operating_hours:true,price_accuracy:true,food_safety:true},
+    p_checks:{business_identity:true,physical_location:true,food_menu:true,operating_hours:true,price_accuracy:true,visit_duration:true,food_safety:true},
     p_notes:"DEMO ONLY: synthetic documents and fixture values checked to test the admin workflow."
   });
   assert.equal(verifiedDetails.error,null,"local admin can record a completed food-detail review");
