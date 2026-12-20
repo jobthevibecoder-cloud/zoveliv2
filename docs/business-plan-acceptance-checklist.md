@@ -1,0 +1,129 @@
+# ZOVELI business-plan product acceptance checklist
+
+**Source documents found in the user's Library (20 December 2026):**
+- `ZOVELI_Comprehensive_Business_Plan_2026_2030.pdf` — 33 pages; broad strategic and operating blueprint.
+- `ZOVELI_Full_Business_Plan_2026.docx` — longer platform-first plan prepared 1 October 2026.
+- `ZOVELI_Full_Business_Plan_2026.pdf` — related PDF version.
+
+These are product direction documents, not proof that features are implemented. This checklist converts their intended product into acceptance gates. The comprehensive 2026–2030 plan is the clearest current strategic roadmap; the other full plan is a companion reference and must be reconciled where it differs.
+
+## Strategic product definition
+
+ZOVELI is a Kenya-born tourism and local-experience platform, with food as the first complete vertical—not a restaurant directory or delivery app. Its purpose is to connect trusted local supply with travelers through discovery, planning, booking, journey execution and memory.
+
+Vision: make local discovery across Africa as easy to access as opening a guidebook, while making purchased experiences as dependable as carrying a digital ticket.
+
+Mission: connect travelers with verified local places, people and experiences through one platform for discovery, planning, booking and journey execution.
+
+Product spine:
+
+`Discover → Explore → Plan → Pay → My Day → Current Stop → Fulfilment → Completion → My Days`
+
+Guiding principles: trust before scale; local before generic; journey over transaction; structured data before AI; offline resilience for acquired tickets; modularity across verticals; human support when systems fail; responsible growth; privacy by design; economic participation for local providers.
+
+## Acceptance checklist
+
+### 1. Platform foundations
+- [ ] Identity, profiles and server-enforced roles for travellers, providers, field agents, support and admins.
+- [ ] Reusable location, catalog, discovery, planning, booking, payment, verification, review, media, notification, support, analytics and audit capabilities.
+- [ ] Clear platform-vs-vertical boundaries; food-specific fields do not leak into shared platform contracts.
+- [ ] A second vertical can reuse platform capabilities without rewriting identity, booking, payment, review, notification or verification.
+- [ ] Versioned migrations, backups, monitoring, request tracing and operational audit.
+
+### 2. Food vertical and trusted supply
+- [ ] Structured food places: name, coordinates/address, descriptions, price level, hours, categories, photos, owner relationship, verification and publication states, menu information.
+- [ ] Provider can claim/create and maintain a business listing through a controlled workflow.
+- [ ] Listing ownership is separate from verification and publication state.
+- [ ] Field verification supports location/photo match, business reality, appropriate identity/authorization checks, menu accuracy, hygiene/safety observations, interview, evidence, timestamps and outcome.
+- [ ] Verification outcomes remain separate from listing publication state.
+- [ ] Public catalog contains only genuinely sourced, reviewed, eligible listings. Synthetic/demo fixtures never appear as genuine supply.
+
+### 3. Discovery and editorial guidebook
+- [ ] Search by text, category, location/proximity, price, rating, availability and curated collections.
+- [ ] Public discovery enforces publication and trust gates server-side.
+- [ ] Editorial collections explain why a place is worth visiting and provide useful local context.
+- [ ] Map supports orientation and does not replace editorial discovery.
+- [ ] Ranking/recommendation behavior is explainable and diagnosable.
+- [ ] AI may assist planning/recommendations but is not source of truth for inventory, pricing, availability or payments.
+
+### 4. Planning and itinerary engine
+- [ ] Create a day using date, start location, available time, budget, interests, mobility/walking tolerance and preferences.
+- [ ] Ordered stops retain subject, time window, expected duration, price, booking requirement and operational status.
+- [ ] Planning accounts for opening hours, duration, travel time, capacity, booking requirements and geographic clustering.
+- [ ] Itinerary explains inclusions, costs and next actions.
+- [ ] Saved places and itinerary persist across sessions.
+
+### 5. Booking, ticketing, My Day and memory
+- [ ] Stable booking reference, customer, date/time, immutable item/price snapshots, payment and fulfilment states, cancellation state and audit history.
+- [ ] Explicit lifecycle for pending, confirmed, active, completed, cancelled, refunded and interrupted states.
+- [ ] Persistent My Day visible from the main experience; reload/close/reopen does not lose bookings.
+- [ ] Active view prioritizes current stop, upcoming stops, authorized ticket/code, timing, route, payment state, support and sync state.
+- [ ] Previously acquired ticket information is available offline after secure synchronization.
+- [ ] Completed journeys become My Days with receipts, review eligibility and personal history.
+
+### 6. Payments and financial integrity (sandbox first)
+- [ ] Provider-neutral payment abstraction; Kenya path prioritizes mobile money/M-Pesa when commercially and legally ready.
+- [ ] Payment attempts record provider reference, amount, currency, status, idempotency and timestamps.
+- [ ] Separate initiation, collection/confirmation, settlement, refund, dispute/chargeback and provider payout.
+- [ ] Verified webhook authentication, replay protection, idempotency and reconciliation.
+- [ ] No real charges or payouts until merchant onboarding, provider contracts, refund/cancellation terms, legal approvals, security review and reconciliation acceptance are complete.
+- [ ] Booking economics measure average booking value, gross booking value, take rate, processing cost, refunds, support/verification cost, acquisition cost and contribution margin.
+
+### 7. Provider and vendor platform
+- [ ] Provider can manage listing details, approved media, menus, verification status and correction requests.
+- [ ] Provider can receive/fulfil bookings only after required gates.
+- [ ] Provider analytics, customer insights, availability, promotions, payout reports and APIs are later capabilities, not launch blockers unless pilot requires them.
+- [ ] Basic listing access does not create premature paywalls that damage supply acquisition.
+
+### 8. Reviews, reputation and safety
+- [ ] Reviews are tied to a completed booking or otherwise verified visit where possible.
+- [ ] Rating/text/media moderation, reporting and provider response are supported.
+- [ ] Safety reports are separate from ordinary reviews and enter an operational queue.
+- [ ] Ratings do not imply safety/verification; verification badges do not imply guaranteed experiences.
+- [ ] Human investigation, suspension, appeal, reinstatement and audit workflows are operational.
+
+### 9. Media, notifications, support and maps
+- [ ] Media objects have owner/subject, type, storage identity, metadata, uploader and moderation state.
+- [ ] Editorial content is separate from raw media.
+- [ ] Notifications are event-driven and use a shared delivery abstraction.
+- [ ] Support is reachable from active bookings and handles payment, booking, vendor, location, safety and refund issues.
+- [ ] Privacy-preserving provider/customer communications and auditable support history.
+- [ ] Coordinates, city/neighborhood and timezone are structured; route access is one tap from active day.
+
+### 10. Privacy, security, compliance and operations
+- [ ] Data minimization, purpose limitation, retention/deletion, access/correction/export/erasure workflows and vendor due diligence.
+- [ ] Server-side role and object-level authorization; RLS isolation for every exposed table.
+- [ ] Secure evidence storage, malware scanning, retention schedule, access audit and breach response.
+- [ ] Legal review for operator establishment, consumer protection, data protection, payments, provider contracts, tax and each market.
+- [ ] Verification and support queues, incident escalation, payment reconciliation, refunds and provider re-verification runbooks.
+- [ ] Monitoring, alerts, backups, restore drills, dependency/security scans and incident response.
+
+### 11. Go-to-market and proof of product
+- [ ] Launch one tightly defined destination first; do not launch everywhere at once.
+- [ ] Verify a small, credible supply set and build coherent food days before broad demand acquisition.
+- [ ] Distribution via hotels, hostels, tour operators, local creators, destination partners, QR cards and direct digital marketing is measured by bookings, not impressions.
+- [ ] Pilot proves a real customer journey with real verified providers: discovery, plan, payment, persistent ticket, stop fulfilment, support, completion, receipt and review.
+- [ ] Track completed verified journeys alongside contribution margin, customer/provider satisfaction, trust, fulfilment, cancellations, refunds and repeat usage.
+
+## Phase gates
+
+1. **Foundation and controlled pilot:** identity, roles, food supply, categories, discovery, verification, booking/payment architecture, My Day, ticket, support and basic analytics.
+2. **Food product-market learning:** verified inventory, better planning, vendor self-service, menus/media/reviews/receipts/My Days/notifications/routes and operational dashboards.
+3. **Second vertical:** experiences reuse the existing platform; refactor any capability that must otherwise be rewritten.
+4. **Destination expansion:** repeat supply, verification, partner, content and support playbook across selected Kenyan destinations.
+5. **Regional platform:** additional verticals, B2B distribution, partner APIs, personalization and regional payment/market support when economics justify it.
+6. **Long-term ecosystem:** trusted coordination layer across travelers, residents, verified businesses, hosts, events and destination partners.
+
+A phase is not complete because code was shipped. It is complete when users complete journeys, providers fulfil them, trust holds and economics improve.
+
+## Reconciliation decisions before final product sign-off
+
+The two companion plans should be treated as related but not perfectly identical:
+- The 2026 full plan specifies a NestJS modular backend and TypeORM; current V2 is Next.js App Router + Supabase. Decide whether the V2 stack is an intentional superseding architecture or whether the plan must be amended. Do not rewrite the stack just to match an older document.
+- Both plans support a platform-first, food-first product and staged vertical/geographic expansion. The 2026–2030 plan provides the broader roadmap and more detailed vendor, itinerary, My Day and operating model.
+- The plans describe a full transactional product. This does not authorize enabling real payments before legal, commercial, operational and security gates pass.
+- Market selection, initial destination, provider acquisition, field-agent model, commission and unit-economics assumptions must be validated with actual pilot evidence rather than treated as facts.
+
+## Definition of a finished initial product
+
+The initial product is not a fully expanded Africa-wide marketplace. It is a dependable, controlled food-first journey in one selected destination, using genuine verified supply and proving the complete discover-to-My-Days lifecycle with real users and providers. The platform architecture must make later verticals possible without premature implementation of every future feature.
