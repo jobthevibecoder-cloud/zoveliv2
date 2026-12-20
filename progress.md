@@ -339,3 +339,10 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - The corrected public eligibility helper passed the full pgTAP suite: 13 database tests passed, and all migrations rebuilt successfully.
 - The next stage exposed a demo seed conflict target mismatch: food_listing_details is keyed by listing_id, while the generic seed helper defaulted to id. The local seed now explicitly upserts on listing_id.
 - The remaining acceptance sequence (demo seed, cross-account RLS, app build and route smoke tests) must be rerun against the new commit before merge. No production state has been changed.
+
+## Demo RLS test correction — 20 December 2026
+
+- The latest run passed migration reset, all 13 pgTAP tests and local demo seeding. The cross-account script then failed because it attempted to edit an is_demo=true listing using a provider account.
+- This was an invalid test assumption, not a reason to weaken the production RLS policy: provider updates are intentionally restricted to is_demo=false listings. Synthetic demo listings must remain immutable to provider accounts.
+- Updated the isolated test to use the local-only Supabase service role for the metadata mutation used to exercise the database invalidation trigger. It still verifies that the prior food verification is removed, the confirmation timestamp is cleared and the listing returns to pending review.
+- The revised RLS test and application build remain to be rerun. Production remains untouched.
