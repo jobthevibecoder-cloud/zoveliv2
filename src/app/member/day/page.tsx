@@ -25,7 +25,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
  const demo=Boolean(user.email?.endsWith("@demo.zoveli.invalid")&&/localhost|127\.0\.0\.1/.test(process.env.NEXT_PUBLIC_SUPABASE_URL||""));
  const [{data:items,error:itemError},{data:places,error:placeError}]=await Promise.all([
   supabase.from("itinerary_items").select("id,listing_id,position,duration_minutes,planned_cost_minor,booking_required,stop_status").eq("itinerary_id",dayId).order("position"),
-  supabase.from("listings").select("id,title,city,currency,price_from_minor").eq("status","published").eq("is_demo",demo).order("title").limit(100)
+  supabase.from("listings").select("id,title,city,currency,price_from_minor,food_details:food_listing_details(listing_id)").eq("status","published").eq("is_demo",demo).not("food_details.listing_id","is",null).order("title").limit(100)
  ]);
  if(itemError||placeError)throw new Error("Could not load your day plan.");
  const ids=(items||[]).map(x=>x.listing_id);
@@ -39,7 +39,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
  const totalMinutes=schedule.reduce((n,x)=>n+x.mins,0)+Math.max(0,stops.length-1)*day.travel_buffer_minutes;
  const overBudget=day.budget_minor!==null&&totalCost>day.budget_minor,overTime=totalMinutes>day.available_minutes;
  const coords=schedule.map(x=>x.food?.latitude!==null&&x.food?.longitude!==null?x.food.latitude+","+x.food.longitude:null).filter(Boolean) as string[];
- const routeUrl=coords.length>1?"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(coords[0])+"&destination="+encodeURIComponent(coords[coords.length-1])+(coords.length>2?"&waypoints="+encodeURIComponent(coords.slice(1,-1).join("|")):"")+"&travelmode="+(day.travel_mode==="driving"?"driving":day.travel_mode==="cycling"?"bicycling":"walking"):null;
+ const routeUrl=coords.length?"https://www.google.com/maps/dir/?api=1"+(day.start_location?"&origin="+encodeURIComponent(day.start_location):coords.length>1?"&origin="+encodeURIComponent(coords[0]):"")+"&destination="+encodeURIComponent(coords[coords.length-1])+(coords.length>2?"&waypoints="+encodeURIComponent(coords.slice(1,-1).join("|")):"")+"&travelmode="+(day.travel_mode==="driving"?"driving":day.travel_mode==="cycling"?"bicycling":day.travel_mode==="public_transport"?"transit":"walking"):null;
  const options=(places||[]) as {id:string;title:string;city:string|null;currency:string;price_from_minor:number|null}[];
  return <main className="member-page day-planner-page">
   <p><Link href="/member" className="text-button">← My days</Link></p>
