@@ -65,6 +65,7 @@ as $$
 declare
   v_actor uuid := (select auth.uid());
   v_listing public.listings%rowtype;
+  v_food public.food_listing_details%rowtype;
   v_notes text := nullif(left(btrim(coalesce(p_notes,'')),2000),'');
   v_verified_at timestamptz;
 begin
@@ -92,9 +93,18 @@ begin
   if v_listing.status<>'pending_review' then
     raise exception 'Only a listing awaiting review can receive food-detail verification.' using errcode='23514';
   end if;
-  if not exists(select 1 from public.food_listing_details where listing_id=p_listing_id) then
-    raise exception 'The provider has not supplied food details.' using errcode='23514';
-  end if;
+  select * into v_food from public.food_listing_details where listing_id=p_listing_id;
+  if not found then raise exception 'The provider has not supplied food details.' using errcode='23514'; end if;
+  if p_decision='verified' and (
+    nullif(btrim(v_listing.city),'') is null
+    or nullif(btrim(v_listing.address),'') is null
+    or (v_listing.price_from_minor is null and v_food.price_level is null)
+  ) then raise exception 'A verified listing needs a confirmed city, street or landmark address and a price or price level.' using errcode='23514'; end if;
+  if p_decision='verified' and (
+    v_food.latitude is null or v_food.longitude is null
+    or length(btrim(coalesce(v_food.menu_summary,'')))<20
+    or not (v_food.opening_hours ?& array['mon','tue','wed','thu','fri','sat','sun'])
+  ) then raise exception 'A verified food listing needs map coordinates, a useful menu summary and all seven days of opening hours.' using errcode='23514'; end if;
 
   v_verified_at := case when p_decision='verified' then now() else null end;
   insert into public.food_listing_verifications(listing_id,status,checks,review_notes,reviewed_by,reviewed_at,verified_at)
