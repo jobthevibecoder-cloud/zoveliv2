@@ -71,7 +71,7 @@ begin
   if v_actor is null or not exists (
     select 1 from public.user_roles ur where ur.user_id=v_actor and ur.role='admin'
   ) then raise exception 'Administrator access is required.' using errcode='42501'; end if;
-  if p_decision not in ('verified','needs_changes','rejected') then
+  if p_decision is null or p_decision not in ('verified','needs_changes','rejected') then
     raise exception 'Choose a valid food-detail review decision.' using errcode='22023';
   end if;
   if v_notes is null then raise exception 'Add review notes and the evidence checked.' using errcode='22023'; end if;
