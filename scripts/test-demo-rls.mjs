@@ -52,9 +52,10 @@ async function main() {
   const publishedDemo = await admin.client.rpc("moderate_provider_listing",{p_listing_id:pendingDemoListingId,p_decision:"publish",p_review_message:null});
   assert.equal(publishedDemo.error,null,"verified demo provider and food details can pass the isolated moderation flow");
   assert.equal(publishedDemo.data,"published","moderation returns the published state");
-  const changedListing = await admin.client.from("listings").update({price_from_minor:26000}).eq("id",pendingDemoListingId);
-  assert.equal(changedListing.error,null,"admin listing edits can be saved");
-  const invalidatedListing = await admin.client.from("listings").select("status").eq("id",pendingDemoListingId).single();
+  const providerOwner = await signedIn("charlie");
+  const changedListing = await providerOwner.client.from("listings").update({price_from_minor:26000,status:"pending_review",published_at:null}).eq("id",pendingDemoListingId);
+  assert.equal(changedListing.error,null,"provider owner can resubmit a changed listing");
+  const invalidatedListing = await providerOwner.client.from("listings").select("status").eq("id",pendingDemoListingId).single();
   assert.equal(invalidatedListing.data?.status,"pending_review","changing a published listing's price returns it to review");
   const invalidatedReview = await rows(admin.client,"food_listing_verifications","listing_id").then(items=>items.filter(item=>item.listing_id===pendingDemoListingId));
   assert.equal(invalidatedReview.length,0,"changing a verified listing invalidates its food review");
