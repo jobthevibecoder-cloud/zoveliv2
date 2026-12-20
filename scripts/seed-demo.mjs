@@ -16,16 +16,7 @@ if (!["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) || parsed.port 
 }
 
 const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const ids = {
-  admin: "d2000000-0000-4000-8000-000000000001",
-  alpha: "d2000000-0000-4000-8000-000000000002",
-  bravo: "d2000000-0000-4000-8000-000000000003",
-  charlie: "d2000000-0000-4000-8000-000000000004",
-  delta: "d2000000-0000-4000-8000-000000000005",
-  echo: "d2000000-0000-4000-8000-000000000006",
-  foxtrot: "d2000000-0000-4000-8000-000000000007",
-  traveller: "d2000000-0000-4000-8000-000000000008",
-};
+const accountKeys = ["admin", "alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "traveller"];
 const providerIds = {
   alpha: "d3000000-0000-4000-8000-000000000001",
   bravo: "d3000000-0000-4000-8000-000000000002",
