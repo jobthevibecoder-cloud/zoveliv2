@@ -296,7 +296,7 @@ export async function reviewFoodListingDetailsAction(_previousState:FoodListingV
   visit_duration:formData.get("checkVisitDuration")==="on",
   food_safety:formData.get("checkFoodSafety")==="on"
  };
- if(decision==="verified"&&Object.values(checks).some(value=>!value))return {status:"error",message:"All six independent checks must be completed before verification."};
+ if(decision==="verified"&&Object.values(checks).some(value=>!value))return {status:"error",message:"All seven independent checks must be completed before verification."};
  const supabase=await createClient();
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
