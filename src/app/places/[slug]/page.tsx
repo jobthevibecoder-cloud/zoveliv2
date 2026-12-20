@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,13 +12,21 @@ type Place = {
   vertical: string; provider_id: string;
   provider: { id: string; public_name: string; status: string; verification_status: string; verified_at: string | null } | null;
 };
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const supabase = await createClient();
-  const { data } = await supabase.from("listings").select("title,description").eq("slug", slug).eq("status", "published").eq("is_demo", false).maybeSingle();
-  return { title: data?.title ?? "Food place", description: data?.description ?? "Discover a local food place with ZOVELI." };
+export const metadata: Metadata = {
+  title: "Food place | ZOVELI",
+  description: "Discover a local food place with ZOVELI.",
+};
+
+function PlaceDetailFallback() {
+  return <main className="member-page place-detail-page"><div className="empty-state"><h1>Loading place details…</h1><p>Finding verified listing information.</p></div></main>;
 }
-export default async function PlaceDetailPage({ params }: Props) {
+
+export default function PlaceDetailPage({ params }: Props) {
+  return <Suspense fallback={<PlaceDetailFallback />}><PlaceDetailContent params={params} /></Suspense>;
+}
+
+async function PlaceDetailContent({ params }: Props) {
+
   const { slug } = await params;
   const supabase = await createClient();
   const { data, error } = await supabase.from("listings")
