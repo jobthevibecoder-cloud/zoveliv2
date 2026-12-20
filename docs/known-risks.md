@@ -21,3 +21,5 @@ Record environment, reproduction, expected/actual result, request ID and redacte
 | V2-014 | High | Provider application approval does not yet provision provider membership or listing access. | Implemented on `feat/provider-onboarding-portal`: audited atomic activation RPC, owner membership, provider role, and draft workspace. Awaiting user browser test. | Verify approved application activation and idempotency; two-account negative tests before merge. |
 
 | V2-015 | High | Provider verification workflow is not yet implemented, so even submitted listings cannot be published safely. | Listing moderation migration enforces verified provider status; current provider `kwa mato` remains draft. | Build an admin provider-verification queue with evidence checks before enabling Publish. |
+
+| V2-016 | High | Listing moderation UI has not yet received authenticated user acceptance. | Admin queue and audit RPC deployed to preview; unauthenticated moderation and unverified-provider publication gates passed. | User test request-changes/reject and confirm feedback reaches provider dashboard before merge. |
