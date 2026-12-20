@@ -205,7 +205,7 @@ async function main() {
     price_level:(index%4)+1,
     booking_required:index===5,
     last_confirmed_at:null,
-  })));
+  })), "listing_id");
 
   const submissionIds = {
     alpha: "d7000000-0000-4000-8000-000000000001",
