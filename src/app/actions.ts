@@ -279,6 +279,37 @@ export async function moderateProviderListingAction(
 }
 
 
+export async function saveFoodCollectionAction(formData:FormData):Promise<void>{
+ const id=String(formData.get("collectionId")||"").trim()||null;
+ const title=clean(formData.get("title"),100),slug=clean(formData.get("slug"),120).toLowerCase().replaceAll(" ","-");
+ const description=clean(formData.get("description"),500),status=String(formData.get("status")||"draft");
+ const sortOrder=Number(formData.get("sortOrder")||0);
+ if((id&&!validUuid(id))||title.length<3||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!["draft","published","archived"].includes(status)||!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>10000)throw new Error("Check the collection title, URL slug, status and order.");
+ const supabase=await createClient(),{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in");
+ const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();if(!role)throw new Error("Administrator access is required.");
+ const {data,error}=await supabase.rpc("save_food_collection",{p_collection_id:id,p_title:title,p_slug:slug,p_description:description||null,p_status:status,p_sort_order:sortOrder});
+ if(error||!data)throw new Error(error?.message||"Could not save the food collection.");
+ revalidatePath("/");revalidatePath("/admin/food-collections");revalidatePath("/food-collections/"+slug);
+ redirect("/admin/food-collections");
+}
+export async function addFoodCollectionItemAction(formData:FormData):Promise<void>{
+ const collectionId=String(formData.get("collectionId")||""),listingId=String(formData.get("listingId")||""),sortOrder=Number(formData.get("sortOrder")||0);
+ if(!validUuid(collectionId)||!validUuid(listingId)||!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>10000)throw new Error("Choose a collection and eligible food place.");
+ const supabase=await createClient(),{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in");
+ const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();if(!role)throw new Error("Administrator access is required.");
+ const {error}=await supabase.rpc("add_food_collection_item",{p_collection_id:collectionId,p_listing_id:listingId,p_sort_order:sortOrder});
+ if(error)throw new Error(error.message||"Could not add the food place to this collection.");
+ revalidatePath("/");revalidatePath("/admin/food-collections");
+}
+export async function removeFoodCollectionItemAction(formData:FormData):Promise<void>{
+ const collectionId=String(formData.get("collectionId")||""),listingId=String(formData.get("listingId")||"");
+ if(!validUuid(collectionId)||!validUuid(listingId))throw new Error("Invalid collection item.");
+ const supabase=await createClient(),{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in");
+ const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();if(!role)throw new Error("Administrator access is required.");
+ const {error}=await supabase.from("food_collection_items").delete().eq("collection_id",collectionId).eq("listing_id",listingId);if(error)throw new Error("Could not remove the collection item.");
+ revalidatePath("/");revalidatePath("/admin/food-collections");
+}
+
 export type FoodListingVerificationActionState={status:"idle"|"success"|"error";message:string};
 export async function reviewFoodListingDetailsAction(_previousState:FoodListingVerificationActionState,formData:FormData):Promise<FoodListingVerificationActionState>{
  const listingId=String(formData.get("listingId")||"");
