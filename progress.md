@@ -419,3 +419,9 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Preview smoke tests: homepage 200 with the empty-catalogue state and Near me control; API health 200/ok; anonymous /admin/food-collections and /member/day redirect to sign-in; nonexistent collection and both draft/demo listing detail routes render 404. Homepage did not contain the demo identity or draft listing.
 - Vercel refused a new exact-head preview deployment because the free daily deployment API quota (>100 deployments) is exhausted for 24 hours. No paid plan or billing change was made.
 - Authenticated interactive browser acceptance remains outstanding. PR #14 stays draft and has not been merged; production app deployment has not been changed.
+
+## Exact production-migration filename CI confirmation — 20 December 2026
+
+- After renaming all eight migration files to the exact versions recorded by the production Supabase migration history, GitHub Actions run 50593848258 passed on commit 2f2bea2aa3fd23d3b31733a9385acc8913f1e420.
+- This confirms a clean local reset using the same migration versions now recorded in production. The subsequent progress.md-only commit does not change application or migration content.
+- PR #14 remains draft. No production application deployment or merge has occurred.
