@@ -242,3 +242,11 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - No synthetic Auth users, provider rows, documents, listings, reports, bookings or payments have been inserted. Do not use production project `ynnddaqxsykfmpvxcuxz` for fixtures.
 - Business plan search remains a final checklist task; no business-plan file has yet been confirmed in the V2 repository tree.
 - Next: obtain explicit approval for isolated Supabase branch cost or use local Supabase tooling; then inspect exact schema constraints, create demo-only accounts/fixtures and executable browser E2E tests. Keep payment processing sandbox-only and do not claim full E2E acceptance until browser tests pass.
+
+
+## Local zero-recurring-cost environment decision — 20 December 2026
+- User selected the local Supabase route instead of a hosted development branch. No hosted branch/project was created and no recurring Supabase branch cost was incurred.
+- Added `supabase/demo/LOCAL-ENVIRONMENT.md` with isolation rules, local bootstrap sequence and fixture acceptance requirements.
+- Confirmed a significant reproducibility blocker: the V2 repository has no `supabase/config.toml` and its committed migrations do not include a complete baseline for the core schema currently visible in the live V2 database. The committed migrations focus on later provider application, provisioning, moderation and trust features. A clean local reset cannot currently reproduce the live schema.
+- No guessed DDL or seed records were inserted. Do not seed production. Next technical prerequisite is a reviewed schema-only baseline export (no rows, auth identities, storage objects or secrets) followed by local reset validation. Then build deterministic Auth/provider/listing/traveller/trust fixtures and browser E2E tests.
+- The repository tree search found no obvious business-plan/vision document by filename. Final business-plan retrieval must also search the user's Library and prior files before concluding it is absent.
