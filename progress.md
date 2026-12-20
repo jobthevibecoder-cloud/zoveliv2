@@ -386,3 +386,10 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Explicitly revoked all PUBLIC and anon privileges before granting SELECT to anon/authenticated and INSERT/UPDATE/DELETE only to authenticated; RLS still limits writes to administrators.
 - The collection privilege tests must be rerun on the latest migration before considering the collection feature accepted. The application build and smoke tests were skipped because pgTAP stopped the previous run.
 - No production data or privileges were changed; this fix is only in the local migration branch.
+
+## Collection page prerender correction — 20 December 2026
+
+- The latest collection-enabled CI run passed Supabase startup, all migrations, the full pgTAP suite (including collection permissions), local demo seeding and cross-account RLS.
+- Next compiled successfully and TypeScript passed, but Next.js Cache Components rejected prerendering the authenticated /admin/food-collections page because it reads session/database state. Added connection() to make the admin page request live server data.
+- Added the same explicit dynamic connection to the public /food-collections/[slug] route, which also loads request-time database content.
+- A fresh build and route smoke test are required against these changes. No production deployment or data mutation has occurred.
