@@ -5,7 +5,9 @@
 - `ZOVELI_Full_Business_Plan_2026.docx` — longer platform-first plan prepared 1 October 2026.
 - `ZOVELI_Full_Business_Plan_2026.pdf` — related PDF version.
 
-These are product direction documents, not proof that features are implemented. This checklist converts their intended product into acceptance gates. The comprehensive 2026–2030 plan is the clearest current strategic roadmap; the other full plan is a companion reference and must be reconciled where it differs.
+These are product direction documents, not proof that features are implemented. This checklist converts their intended product into acceptance gates. The comprehensive 2026–2030 plan is the clearest current strategic roadmap; the other full plan is a companion reference for product and operating intent.
+
+**Architecture decision (owner-confirmed 20 December 2026):** ZOVELI V2 intentionally supersedes the earlier technical implementation plan and is the sole authoritative implementation. The previous NestJS/TypeORM stack is not a target for V2. Continue with Next.js App Router, React, TypeScript, Supabase Auth/Postgres/RLS/Storage and Vercel, as recorded in [ADR 0001](decisions/0001-v2-architecture-supersedes-legacy-plan.md). The business plan remains authoritative for vision, customer journeys, operating model, economics and launch gates; evaluate those outcomes against V2 rather than recreating legacy code.
 
 ## Strategic product definition
 
