@@ -587,3 +587,7 @@ revoke all on function public.submit_provider_appeal(p_provider_id uuid, p_submi
 grant execute on function public.submit_provider_appeal(p_provider_id uuid, p_submission_id uuid, p_reason text) to authenticated;
 revoke all on function public.submit_provider_verification(p_provider_id uuid, p_representative_name text, p_representative_role text, p_operating_address text, p_operating_summary text, p_business_type text, p_registration_number text, p_website text) from public,anon;
 grant execute on function public.submit_provider_verification(p_provider_id uuid, p_representative_name text, p_representative_role text, p_operating_address text, p_operating_summary text, p_business_type text, p_registration_number text, p_website text) to authenticated;
+
+-- The public SECURITY INVOKER wrapper calls this private implementation as the authenticated caller.
+revoke all on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) from public,anon;
+grant execute on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) to authenticated;
