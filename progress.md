@@ -166,3 +166,15 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - No provider, membership or listing rows created. Existing application `kwa mato` remains `needs_information` with provider_id/provisioned_at/provisioned_by NULL. No activation performed.
 - Browser test remains required with an authenticated admin session: approve a genuine/intentional application, activate it, then sign in as the applicant and verify workspace/profile/listing creation/editing. Two-account cross-provider denial is still required.
 - PR #3 is not merged; production remains unchanged. Keep business verification and public listing publication as separate admin gates; no payments.
+
+## Provider workspace user acceptance and production release — 20 December 2026
+- User explicitly confirmed they approved `kwa mato`, opened the applicant's provider dashboard, and confirmed the provider could create a listing.
+- Live Supabase verification after the test:
+  - Application `kwa mato` status = `approved`, linked to provider `edc73769-af09-45eb-b582-5dd3d7e46ca2`.
+  - Provider business status = `draft` (not yet verified).
+  - Applicant has `owner` membership for that provider.
+  - Listing `mutitika food flow` status = `pending_review`, `is_demo=false`, `published_at=NULL`.
+- This confirms activation + owner membership + provider dashboard + listing submission work end-to-end with a real test provider. No public listing has been published.
+- PR #3 reviewed and squash-merged: https://github.com/jobthevibcoder-cloud/zoveliv2/pull/3. Merge commit: `88e1a7906b6aa180f024d0ccaa253785d116c4ff`.
+- Vercel production deployment from merge commit `dpl_HxA1FhE4RZWaojZboRDPkLu7kz3R` was BUILDING when checked; do not claim production READY until verified.
+- Next slice: admin listing moderation queue with publish/request-changes/reject decisions, audit history and provider-visible review feedback. Public listing discovery must continue to show only admin-approved published listings.
