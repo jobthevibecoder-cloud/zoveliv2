@@ -1,6 +1,6 @@
 # ZOVELI V2 — Progress Log
 
-Last updated: 19 December 2026. Read this file at the start of every ZOVELI task and update it before ending.
+Last updated: 20 December 2026. Read this file at the start of every ZOVELI task and update it before ending.
 
 ## Identity and infrastructure
 - ZOVELI V2 only. Never mix with legacy jobthevibcoder-cloud/zoveli repo, deployment or data.
@@ -313,3 +313,15 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - New migrations: 20261220130000_food_listing_independent_verification.sql and 20261220131500_public_food_verification_gate.sql; added pgTAP privilege tests and expanded local demo RLS acceptance.
 - Verification status: the earlier run on commit 8ef5df2ec8f6cbf4f78ff5967855ce2964ed8459 passed migration reset, database tests, demo seeding and cross-account RLS, then failed at the app build because of the literal newline syntax error. Subsequent fixes and migrations have not yet received a successful CI run at the current branch head. Vercel preview deployments are blocked by the free daily deployment limit. Do not merge or deploy until current CI and authenticated local browser acceptance pass.
 - Genuine supply remains blocked on actual evidence from the existing kwa mato owner and a real human review/inspection. No real provider was automatically verified, no production data was fabricated, and bookings/payments remain disabled.
+
+## Verification hardening and planner acceptance coverage — 20 December 2026
+
+- Independent food-detail verification now has seven required checks: business identity, physical location, menu/dietary claims, operating hours, price accuracy, typical visit duration and food-safety requirements.
+- Verification also requires complete planning data: city/address, coordinates, useful menu summary, all seven days of hours, and a price or price level. The reviewer must record evidence/source notes.
+- Food verification is admin-only, independently timestamped, expires after 180 days, and is required by the database publication RPC. Public food facts and place details are hidden when that review is absent or stale.
+- Providers cannot update the verification timestamp or delete food-detail rows. Changes to material food fields, listing identity/location/price, or provider identity/contact/location invalidate the food review and return published listings to pending review.
+- Added local tests for anonymous hiding of demo and unreviewed food details, local demo traveller access to synthetic food data, admin verification checklist enforcement, publication gate, and verification invalidation after provider listing edits.
+- Day planner corrections: only currently visible verified food places are offered for selection; local demo lookups avoid requiring a public provider join; map routes include the first stop when a start location is supplied, use transit mode where selected, count an initial transfer buffer, and warn if a plan crosses midnight. Missing coordinates no longer crash the route calculation.
+- Added business-plan checklist updates to distinguish implemented foundations from unfinished launch requirements.
+- Latest code is on draft PR #14, head commit  e93f292a51742672b7056615631a139a57f3f685. The last observed CI run was still the earlier run on 8ef5df2ec8f6cbf4f78ff5967855ce2964ed8459, which failed only at the Next build parser error after migrations, pgTAP, demo seed and cross-account RLS had passed. The parser issue was corrected, but no fresh workflow run has been returned for the latest head; Vercel preview is blocked by the free daily deployment limit.
+- Do not merge, deploy or mark the PR ready until a current CI run passes, local browser acceptance is performed and the new migrations/RLS tests are verified. Production remains unchanged.
