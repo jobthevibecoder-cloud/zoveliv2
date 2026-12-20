@@ -21,7 +21,6 @@ grant insert (listing_id,category,tags,dietary_tags,menu_summary,opening_hours,a
   on public.food_listing_details to authenticated;
 grant update (listing_id,category,tags,dietary_tags,menu_summary,opening_hours,average_visit_minutes,booking_required,latitude,longitude,price_level,updated_at)
   on public.food_listing_details to authenticated;
-grant delete on public.food_listing_details to authenticated;
 
 create or replace function private.invalidate_food_listing_verification()
 returns trigger
