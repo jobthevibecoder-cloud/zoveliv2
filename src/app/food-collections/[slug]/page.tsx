@@ -2,13 +2,15 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 type PageProps={params:Promise<{slug:string}>};
+type CollectionPlace={slug:string;title:string;city:string|null;country_code:string;currency:string;price_from_minor:number|null;food_details:{category:string;menu_summary:string|null;average_visit_minutes:number}|{category:string;menu_summary:string|null;average_visit_minutes:number}[]|null};
+type CollectionItem={listing_id:string;sort_order:number;listing:CollectionPlace|CollectionPlace[]|null};
 export default async function FoodCollectionPage({params}:PageProps){
  const {slug}=await params;
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))notFound();
  const supabase=await createClient();
  const {data:collection,error}=await supabase.from("food_collections").select("id,slug,title,description,food_collection_items(listing_id,sort_order,listing:listings(id,slug,title,city,country_code,currency,price_from_minor,food_details:food_listing_details!inner(category,menu_summary,average_visit_minutes)))").eq("slug",slug).eq("status","published").maybeSingle();
  if(error||!collection)notFound();
- const items=(collection.food_collection_items||[]) as any[];
+ const items=(collection.food_collection_items||[]) as CollectionItem[];
  if(!items.length)notFound();
  return <main className="member-page collection-public-page">
   <p><Link href="/#discover" className="text-button">← Discover food places</Link></p>
