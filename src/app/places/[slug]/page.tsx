@@ -36,7 +36,8 @@ async function PlaceDetailContent({ params }: Props) {
     .maybeSingle();
   if (error || !data) notFound();
   const place = data as unknown as Place;
-  const provider = Array.isArray(place.provider) ? place.provider[0] : place.provider;\n  const food = Array.isArray(place.food_details) ? place.food_details[0] : place.food_details;
+  const provider = Array.isArray(place.provider) ? place.provider[0] : place.provider;
+  const food = Array.isArray(place.food_details) ? place.food_details[0] : place.food_details;
   if (!provider || provider.status !== "verified" || provider.verification_status !== "verified") notFound();
   const { data: trust } = await supabase.from("provider_trust_public")
     .select("badge_status,verified_at,verified_until,last_inspected_at")
@@ -66,7 +67,7 @@ async function PlaceDetailContent({ params }: Props) {
         <section className="place-detail-extra"><h2>Opening hours</h2>{food?.opening_hours&&Object.keys(food.opening_hours).length?<ul className="hours-list">{Object.entries(food.opening_hours).map(([day,value])=><li key={day}><b>{day.toUpperCase()}</b><span>{"closed" in value?"Closed":value.map(slot=>slot.open+"–"+slot.close).join(", ")}</span></li>)}</ul>:<p className="muted">Opening hours have not yet been confirmed. Contact the business before travelling.</p>}</section>
         {food?.latitude!==null&&food?.longitude!==null&&food?<p><a className="text-button" href={"https://www.google.com/maps/dir/?api=1&destination="+food.latitude+","+food.longitude} target="_blank" rel="noreferrer">Get directions ↗</a></p>:null}
         <div className="notice notice-info">ZOVELI is currently in preview. Bookings and payments are not enabled. Opening hours, prices and availability can change; confirm them directly with the business before travelling.</div>
-        <p><Link href="/member" className="button button-primary">Add this place to a day plan</Link></p>
+        <p><Link href="/member/day" className="button button-primary">Add this place to a day plan</Link></p>
         <Link href={"/report-provider?providerId=" + place.provider_id + "&listingId=" + place.id} className="text-button">Report incorrect information or a concern</Link>
       </div>
     </article>
