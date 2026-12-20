@@ -279,6 +279,39 @@ export async function moderateProviderListingAction(
 }
 
 
+export type FoodListingVerificationActionState={status:"idle"|"success"|"error";message:string};
+export async function reviewFoodListingDetailsAction(_previousState:FoodListingVerificationActionState,formData:FormData):Promise<FoodListingVerificationActionState>{
+ const listingId=String(formData.get("listingId")||"");
+ const decision=String(formData.get("decision")||"");
+ const notes=clean(formData.get("reviewNotes"),2000);
+ if(!validUuid(listingId))return {status:"error",message:"Invalid listing reference. Refresh and retry."};
+ if(!["verified","needs_changes","rejected"].includes(decision))return {status:"error",message:"Choose a valid verification decision."};
+ if(notes.length<10)return {status:"error",message:"Record what evidence you checked and the outcome."};
+ const checks={
+  business_identity:formData.get("checkBusinessIdentity")==="on",
+  physical_location:formData.get("checkPhysicalLocation")==="on",
+  food_menu:formData.get("checkFoodMenu")==="on",
+  operating_hours:formData.get("checkOperatingHours")==="on",
+  price_accuracy:formData.get("checkPriceAccuracy")==="on",
+  food_safety:formData.get("checkFoodSafety")==="on"
+ };
+ if(decision==="verified"&&Object.values(checks).some(value=>!value))return {status:"error",message:"All six independent checks must be completed before verification."};
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
+ const {data:role,error:roleError}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();
+ if(roleError||!role)return {status:"error",message:"Administrator access is required to verify food details."};
+ const {data,error}=await supabase.rpc("review_food_listing_details",{p_listing_id:listingId,p_decision:decision,p_checks:checks,p_notes:notes});
+ if(error){
+  if(error.code==="23514")return {status:"error",message:"The listing must be awaiting review and every independent check must pass before verification."};
+  if(error.code==="42501")return {status:"error",message:"Administrator permission is required."};
+  if(error.code==="P0002")return {status:"error",message:"The listing could not be found."};
+  return {status:"error",message:"Food-detail verification could not be saved. Refresh and retry."};
+ }
+ revalidatePath("/admin/listings");revalidatePath("/provider");revalidatePath("/");
+ return {status:"success",message:"Food details review recorded: "+String(data)+"."};
+}
+
 export type ProviderTrustActionState={status:"idle"|"success"|"error";message:string};
 const trustError=(message:string):ProviderTrustActionState=>({status:"error",message});
 const trustSuccess=(message:string):ProviderTrustActionState=>({status:"success",message});
