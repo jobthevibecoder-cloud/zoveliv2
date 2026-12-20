@@ -353,3 +353,11 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - A subsequent run stopped before Supabase startup because the setup action's unauthenticated latest CLI release lookup hit GitHub API rate limits. This is infrastructure setup, not an application or migration failure.
 - Pinned Supabase CLI to the current v3.7.0 release and supplied the workflow's GitHub token. The cleanup step now runs only if the CLI setup succeeded, avoiding a secondary supabase command not found error.
 - A new workflow run is required to verify the revised demo RLS script, app build and public route smoke tests.
+
+## Full local demo and build regression — 20 December 2026
+
+- Run 90 passed: Supabase CLI setup, local stack startup, all migrations, 13 pgTAP tests, local demo fixture seed, and the expanded cross-account RLS acceptance including admin food verification, publication gating and review invalidation.
+- The production build compiled successfully but TypeScript rejected the opening-hours value type in the public place detail page. This was a type annotation issue; the opening-hours union is now explicitly typed as either a list of open/close slots or a closed-day marker.
+- Run 91 is queued against the corrected type. The public route smoke tests have not yet run because the prior build stopped at type-checking.
+- The Supabase CLI workflow now pins v3.7.0 and uses the GitHub token; setup succeeded in run 90.
+- Production remains unchanged. No real provider has been verified or published.
