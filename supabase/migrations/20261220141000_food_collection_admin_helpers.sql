@@ -1,5 +1,5 @@
 create or replace function public.list_eligible_food_listings()
-returns table(listing_id uuid,slug text,title text,city text,currency text,price_from_minor integer)
+returns table(listing_id uuid,slug text,title text,city text)
 language plpgsql
 security definer
 set search_path=''
@@ -9,7 +9,7 @@ begin
     raise exception 'Administrator access is required.' using errcode='42501';
   end if;
   return query
-    select l.id,l.slug,l.title,l.city,l.currency,l.price_from_minor
+    select l.id,l.slug,l.title,l.city
     from public.listings l
     where private.food_listing_publicly_eligible(l.id)
     order by l.title
