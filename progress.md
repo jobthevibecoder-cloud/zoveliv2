@@ -425,3 +425,8 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - After renaming all eight migration files to the exact versions recorded by the production Supabase migration history, GitHub Actions run 50593848258 passed on commit 2f2bea2aa3fd23d3b31733a9385acc8913f1e420.
 - This confirms a clean local reset using the same migration versions now recorded in production. The subsequent progress.md-only commit does not change application or migration content.
 - PR #14 remains draft. No production application deployment or merge has occurred.
+
+## Post-migration production smoke — 20 December 2026
+
+- Production /api/health returned HTTP 200 with status ok after all eight schema migrations.
+- Production homepage returned HTTP 200 and did not contain demo identities. The deployed production application remains on its prior version; this check confirms schema-only migration compatibility and service health, not deployment of the new UI.
