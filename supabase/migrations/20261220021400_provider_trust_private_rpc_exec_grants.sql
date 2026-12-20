@@ -3,7 +3,7 @@
 grant execute on function private.register_provider_verification_document(uuid,text,text,text,bigint,text,text,text,date,date) to authenticated;
 grant execute on function private.review_provider_document(uuid,text,text) to authenticated;
 grant execute on function private.review_provider_verification(uuid,text,text,integer) to authenticated;
-grant execute on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) to authenticated;
+-- private.create_provider_inspection is defined in the following source-snapshot migration; its grant is applied there.
 grant execute on function private.resolve_provider_compliance(uuid,text,text,text) to authenticated;
 grant execute on function private.review_provider_report(uuid,text,text,text,boolean) to authenticated;
 grant execute on function private.review_provider_appeal(uuid,text,text) to authenticated;
