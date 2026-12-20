@@ -9,6 +9,7 @@ const checks=[
  ["checkFoodMenu","Menu, food category and dietary claims checked against current evidence."],
  ["checkOperatingHours","Operating hours independently confirmed with the business."],
  ["checkPriceAccuracy","Published price information checked and currency/minor units confirmed."],
+ ["checkVisitDuration","Typical visit duration independently checked for realistic day planning."],
  ["checkFoodSafety","Applicable food-safety permits and operating requirements reviewed."]
 ] as const;
 export function FoodListingVerificationForm({listingId,status}:{listingId:string;status:string|null}){
