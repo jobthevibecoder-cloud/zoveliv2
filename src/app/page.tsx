@@ -26,7 +26,7 @@ async function DiscoverySection({ searchParams }: { searchParams: SearchParams }
   const supabase = await createClient();
   let query = supabase.from("listings")
     .select("id,provider_id,slug,title,description,city,country_code,currency,price_from_minor,vertical,food_details:food_listing_details(category,tags,dietary_tags,average_visit_minutes,price_level)")
-    .eq("status", "published").eq("is_demo", false);
+    .eq("status", "published").eq("is_demo", false).not("food_details.listing_id","is",null);
   if (q) query = query.ilike("title", `%${q.replace(/[,%_]/g, " ")}%`);
   if (city) query = query.ilike("city", `%${city.replace(/[,%_]/g, " ")}%`);
   if(category)query=query.eq("food_details.category",category);
