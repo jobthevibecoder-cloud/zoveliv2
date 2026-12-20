@@ -293,6 +293,7 @@ export async function reviewFoodListingDetailsAction(_previousState:FoodListingV
   food_menu:formData.get("checkFoodMenu")==="on",
   operating_hours:formData.get("checkOperatingHours")==="on",
   price_accuracy:formData.get("checkPriceAccuracy")==="on",
+  visit_duration:formData.get("checkVisitDuration")==="on",
   food_safety:formData.get("checkFoodSafety")==="on"
  };
  if(decision==="verified"&&Object.values(checks).some(value=>!value))return {status:"error",message:"All six independent checks must be completed before verification."};
