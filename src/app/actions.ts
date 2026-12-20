@@ -484,7 +484,8 @@ export async function addItineraryStopAction(formData:FormData){
   if(!provider||provider.status!=="verified"||provider.verification_status!=="verified"||!provider.verification_expires_at||new Date(provider.verification_expires_at)<=new Date()||provider.compliance_status!=="clear")throw new Error("This provider's current verification could not be confirmed.");
  }
  if(listing.currency!==day.currency)throw new Error("This place uses a different currency from your day. Create a separate day for that currency.");
- const {data:details}=await supabase.from("food_listing_details").select("average_visit_minutes,booking_required").eq("listing_id",listingId).maybeSingle();
+ const {data:details,error:detailsError}=await supabase.from("food_listing_details").select("average_visit_minutes,booking_required").eq("listing_id",listingId).maybeSingle();
+ if(detailsError||!details)throw new Error("This place's food details are not currently verified for planning.");
  const {data:existing,error:itemsError}=await supabase.from("itinerary_items").select("id").eq("itinerary_id",itineraryId).eq("listing_id",listingId).maybeSingle();
  if(itemsError)throw new Error("Could not check the existing stops.");
  if(existing)throw new Error("This place is already in your day.");
