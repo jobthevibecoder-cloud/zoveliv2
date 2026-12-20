@@ -37,7 +37,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
  let cursor=start+(day.start_location&&stops.length?day.travel_buffer_minutes:0),totalCost=0,unknownCost=false;
  const schedule=stops.map(stop=>{const listing:any=stop.listing;const food=Array.isArray(listing?.food_details)?listing.food_details[0]:listing?.food_details;const mins=stop.duration_minutes??food?.average_visit_minutes??60;const from=cursor,to=from+mins;const open=dayKey&&food?openDuring(food.opening_hours,dayKey,from,to):null;if(stop.planned_cost_minor===null)unknownCost=true;else totalCost+=stop.planned_cost_minor;cursor=to+day.travel_buffer_minutes;return {...stop,listing,food,from,to,mins,open};});
  const totalMinutes=schedule.reduce((n,x)=>n+x.mins,0)+Math.max(0,stops.length-1)*day.travel_buffer_minutes+(day.start_location&&stops.length?day.travel_buffer_minutes:0);
- const overBudget=day.budget_minor!==null&&totalCost>day.budget_minor,overTime=totalMinutes>day.available_minutes;
+ const overBudget=day.budget_minor!==null&&totalCost>day.budget_minor,overTime=totalMinutes>day.available_minutes,overMidnight=start+totalMinutes>1440;
  const coords=schedule.map(x=>x.food?.latitude!==null&&x.food?.longitude!==null?x.food.latitude+","+x.food.longitude:null).filter(Boolean) as string[];
  const routeOrigin=day.start_location||(coords.length>1?coords[0]:null);
  const routeWaypoints=day.start_location?coords.slice(0,-1):coords.slice(1,-1);
@@ -47,7 +47,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
   <p><Link href="/member" className="text-button">← My days</Link></p>
   <div className="member-heading"><div><p className="eyebrow">Plan at your own pace</p><h1>{day.title}</h1><p className="muted">{day.service_date||"Date not selected"} · {day.currency}</p></div><span className="count-pill">{stops.length} stops</span></div>
   <div className="planner-overview"><div><span>Visit + transfer time</span><b>{duration(totalMinutes)}</b></div><div><span>Known cost</span><b>{money(totalCost,day.currency)}{unknownCost?" + unknown":""}</b></div><div><span>Time available</span><b>{duration(day.available_minutes)}</b></div><div><span>Budget</span><b>{day.budget_minor===null?"Not set":money(day.budget_minor,day.currency)}</b></div></div>
-  {overBudget?<p className="notice notice-warning">Known stop prices exceed your budget. Review your choices.</p>:null}{overTime?<p className="notice notice-warning">Your stops and transfer buffers exceed the available time.</p>:null}
+  {overBudget?<p className="notice notice-warning">Known stop prices exceed your budget. Review your choices.</p>:null}{overTime?<p className="notice notice-warning">Your stops and transfer buffers exceed the available time.</p>:null}{overMidnight?<p className="notice notice-warning">This plan runs past midnight. Shorten the day or move some stops to another date.</p>:null}
   <section className="member-section"><p className="eyebrow">01 · Your preferences</p><h2>Set the day</h2>
    <form action={updateDayPlanningAction} className="form-stack planner-settings"><input type="hidden" name="itineraryId" value={dayId}/>
     <label>Starting location<input name="startLocation" defaultValue={day.start_location||""} maxLength={200} placeholder="Hotel, landmark or neighbourhood"/></label>
