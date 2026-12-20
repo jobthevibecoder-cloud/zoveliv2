@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { randomUUID } from "node:crypto";
 
 function optionalServiceDate(formData: FormData): string | null {
  const raw=String(formData.get("serviceDate")||"").trim();
@@ -81,3 +82,122 @@ export async function reviewProviderApplication(_previousState:ProviderReviewAct
  const label=status==="approved"?"approved":status==="rejected"?"rejected":"marked as needing more information";
  return {status:"success",message:"Decision saved. This application is now "+label+"."};
 }
+
+export type ProviderWorkspaceActionState={status:"idle"|"success"|"error";message:string};
+
+function validUuid(value:string){return /^[0-9a-f-]{36}$/i.test(value);}
+function priceFromForm(raw:string):number|null|undefined{
+ const value=raw.trim();
+ if(!value)return null;
+ if(!/^\d{1,14}$/.test(value))return undefined;
+ const parsed=Number(value);
+ return Number.isSafeInteger(parsed)&&parsed>=0?parsed:undefined;
+}
+
+async function hasProviderManagementAccess(supabase:Awaited<ReturnType<typeof createClient>>,providerId:string,userId:string){
+ const {data,error}=await supabase.from("provider_memberships")
+  .select("membership_role").eq("provider_id",providerId).eq("user_id",userId)
+  .in("membership_role",["owner","manager"]).maybeSingle();
+ return !error&&Boolean(data);
+}
+
+export async function provisionApprovedProviderAction(
+ _previousState:ProviderWorkspaceActionState,
+ formData:FormData
+):Promise<ProviderWorkspaceActionState>{
+ const applicationId=String(formData.get("applicationId")||"");
+ if(!validUuid(applicationId))return {status:"error",message:"Invalid application reference. Refresh the queue and retry."};
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
+ const {data:role,error:roleError}=await supabase.from("user_roles").select("role")
+  .eq("user_id",user.id).eq("role","admin").maybeSingle();
+ if(roleError||!role)return {status:"error",message:"Only an administrator can activate an approved application."};
+ const {data:providerId,error}=await supabase.rpc("provision_approved_provider_application",{p_application_id:applicationId});
+ if(error){
+  if(error.code==="23514")return {status:"error",message:"This application must be approved before it can be activated."};
+  if(error.code==="P0002")return {status:"error",message:"The application could not be found. Refresh the queue."};
+  return {status:"error",message:"Provider activation failed. No partial workspace was created; check the application and retry."};
+ }
+ if(typeof providerId!=="string"||!validUuid(providerId))return {status:"error",message:"Activation returned an unexpected result. Refresh and check the application before retrying."};
+ revalidatePath("/admin/provider-applications");revalidatePath("/provider/apply");revalidatePath("/provider");
+ return {status:"success",message:"Provider workspace activated. The applicant now has an owner membership and can open the provider dashboard."};
+}
+
+export async function updateProviderProfileAction(
+ _previousState:ProviderWorkspaceActionState,
+ formData:FormData
+):Promise<ProviderWorkspaceActionState>{
+ const providerId=String(formData.get("providerId")||"");
+ if(!validUuid(providerId))return {status:"error",message:"Invalid provider workspace. Refresh and retry."};
+ const legalName=clean(formData.get("legalName"),160);
+ const publicName=clean(formData.get("publicName"),120);
+ const region=clean(formData.get("region"),100)||null;
+ const city=clean(formData.get("city"),100)||null;
+ const contactEmail=clean(formData.get("contactEmail"),254).toLowerCase();
+ const contactPhone=clean(formData.get("contactPhone"),40)||null;
+ if(legalName.length<2||publicName.length<2)return {status:"error",message:"Legal and public business names must contain at least two characters."};
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return {status:"error",message:"Enter a valid business contact email."};
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
+ if(!await hasProviderManagementAccess(supabase,providerId,user.id))return {status:"error",message:"Only this provider's owner or manager can edit its profile."};
+ const {data:updated,error}=await supabase.from("providers").update({
+  legal_name:legalName,public_name:publicName,region,city,contact_email:contactEmail,
+  contact_phone:contactPhone,updated_at:new Date().toISOString()
+ }).eq("id",providerId).select("id").maybeSingle();
+ if(error||!updated)return {status:"error",message:"The business profile could not be saved. Check your details and retry."};
+ revalidatePath("/provider");
+ return {status:"success",message:"Business profile saved."};
+}
+
+export async function saveProviderListingAction(
+ _previousState:ProviderWorkspaceActionState,
+ formData:FormData
+):Promise<ProviderWorkspaceActionState>{
+ const providerId=String(formData.get("providerId")||"");
+ const listingId=String(formData.get("listingId")||"");
+ const title=clean(formData.get("title"),160);
+ const description=clean(formData.get("description"),3000)||null;
+ const region=clean(formData.get("region"),100)||null;
+ const city=clean(formData.get("city"),100)||null;
+ const address=clean(formData.get("address"),300)||null;
+ const currency=clean(formData.get("currency"),3).toUpperCase();
+ const price=priceFromForm(String(formData.get("priceFromMinor")||""));
+ const status=String(formData.get("status")||"draft");
+ if(!validUuid(providerId))return {status:"error",message:"Invalid provider workspace. Refresh and retry."};
+ if(listingId&&!validUuid(listingId))return {status:"error",message:"Invalid listing reference. Refresh and retry."};
+ if(title.length<2)return {status:"error",message:"A listing title must contain at least two characters."};
+ if(!/^[A-Z]{3}$/.test(currency))return {status:"error",message:"Enter a valid three-letter currency code, such as KES or USD."};
+ if(price===undefined)return {status:"error",message:"Starting price must be a whole number in the currency's minor units, or left blank."};
+ if(!["draft","pending_review"].includes(status))return {status:"error",message:"Choose either draft or submit for review."};
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
+ if(!await hasProviderManagementAccess(supabase,providerId,user.id))return {status:"error",message:"Only this provider's owner or manager can manage listings."};
+ const {data:provider,error:providerError}=await supabase.from("providers").select("country_code,status")
+  .eq("id",providerId).maybeSingle();
+ if(providerError||!provider)return {status:"error",message:"The provider workspace could not be loaded."};
+ if(["suspended","rejected"].includes(provider.status))return {status:"error",message:"This provider workspace cannot submit listings while its status is suspended or rejected."};
+ const updatedAt=new Date().toISOString();
+ if(listingId){
+  const {data:updated,error}=await supabase.from("listings").update({
+   title,description,region,city,address,currency,price_from_minor:price,status,
+   published_at:null,updated_at:updatedAt
+  }).eq("id",listingId).eq("provider_id",providerId).select("id").maybeSingle();
+  if(error||!updated)return {status:"error",message:"The listing could not be updated. It may not belong to this provider or may no longer be editable."};
+  revalidatePath("/provider");
+  return {status:"success",message:status==="pending_review"?"Listing changes submitted for admin review.":"Listing draft saved."};
+ }
+ const slugBase=title.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+  .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"food-place";
+ const slug=slugBase+"-"+randomUUID().slice(0,8);
+ const {data:created,error}=await supabase.from("listings").insert({
+  provider_id:providerId,slug,title,vertical:"food",description,country_code:provider.country_code,
+  region,city,address,currency,price_from_minor:price,status,is_demo:false,published_at:null
+ }).select("id").maybeSingle();
+ if(error||!created)return {status:"error",message:"The listing could not be created. Check the details and retry."};
+ revalidatePath("/provider");
+ return {status:"success",message:status==="pending_review"?"Listing submitted for admin review.":"Listing draft created."};
+}
+
