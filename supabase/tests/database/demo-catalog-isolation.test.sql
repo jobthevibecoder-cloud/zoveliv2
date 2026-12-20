@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 grant usage on schema extensions to anon, authenticated;
-select extensions.plan(3);
+select extensions.plan(5);
 
 select extensions.ok(
   not exists (
@@ -24,6 +24,11 @@ values
  ('d1000000-0000-4000-8000-000000000001','d0000000-0000-4000-8000-000000000001','demo-public-guard-test','DEMO must not be public','KE','KES','published',true,now()),
  ('d1000000-0000-4000-8000-000000000002','d0000000-0000-4000-8000-000000000002','genuine-public-guard-test','Genuine test listing','KE','KES','published',false,now());
 
+insert into public.food_listing_details(listing_id,category,menu_summary,opening_hours,average_visit_minutes,latitude,longitude,price_level)
+values
+ ('d1000000-0000-4000-8000-000000000001','restaurant','DEMO synthetic menu for RLS test.','{"mon":[{"open":"08:00","close":"18:00"}]}',60,-1.286389,36.817223,1),
+ ('d1000000-0000-4000-8000-000000000002','restaurant','Genuine test menu, awaiting independent review.','{"mon":[{"open":"08:00","close":"18:00"}]}',60,-1.286389,36.817223,1);
+
 set local role anon;
 select extensions.is(
   (select count(*)::integer from public.listings where slug='demo-public-guard-test'),
@@ -34,6 +39,16 @@ select extensions.is(
   (select count(*)::integer from public.listings where slug='genuine-public-guard-test'),
   1,
   'anonymous catalogue can see an eligible genuine published listing'
+);
+select extensions.is(
+  (select count(*)::integer from public.food_listing_details where listing_id='d1000000-0000-4000-8000-000000000001'),
+  0,
+  'anonymous catalogue cannot see synthetic food details'
+);
+select extensions.is(
+  (select count(*)::integer from public.food_listing_details where listing_id='d1000000-0000-4000-8000-000000000002'),
+  0,
+  'anonymous catalogue cannot see food details awaiting independent verification'
 );
 reset role;
 
