@@ -23,6 +23,7 @@ create table public.food_listing_details (
   menu_summary text,
   opening_hours jsonb not null default '{}'::jsonb check (jsonb_typeof(opening_hours) = 'object'),
   average_visit_minutes integer not null default 60 check (average_visit_minutes between 10 and 360),
+  booking_required boolean not null default false,
   latitude numeric(9,6) check (latitude is null or latitude between -90 and 90),
   longitude numeric(9,6) check (longitude is null or longitude between -180 and 180),
   price_level smallint check (price_level is null or price_level between 1 and 4),
