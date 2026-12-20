@@ -9,6 +9,12 @@ These are product direction documents, not proof that features are implemented. 
 
 **Architecture decision (owner-confirmed 20 December 2026):** ZOVELI V2 intentionally supersedes the earlier technical implementation plan and is the sole authoritative implementation. The previous NestJS/TypeORM stack is not a target for V2. Continue with Next.js App Router, React, TypeScript, Supabase Auth/Postgres/RLS/Storage and Vercel, as recorded in [ADR 0001](decisions/0001-v2-architecture-supersedes-legacy-plan.md). The business plan remains authoritative for vision, customer journeys, operating model, economics and launch gates; evaluate those outcomes against V2 rather than recreating legacy code.
 
+## Implementation status — 20 December 2026
+
+**Completed in the local acceptance phase:** reproducible local Supabase reset from committed migrations; isolated synthetic provider/traveller/trust fixtures with private DEMO-only PDF evidence; database RLS regression and cross-account isolation checks; anonymous exclusion of demo listings; searchable food catalogue and public detail routes gated to published, currently verified, non-demo listings; Next.js production build and HTTP route smoke tests. CI run `50578391178` passed.
+
+**Still pending before a real destination launch:** full browser-driven provider/admin/customer workflows; complete traveller planning and My Day/offline ticket journey; field verification and provider fulfilment operations; real verified supply and opening-hours validation; media/maps/notifications/support operations; malware scanning and evidence retention/deletion controls; monitoring, incident response, unit economics and destination go-to-market acceptance. Synthetic demo records do not count as real supply, real reviews or evidence. Bookings, live payments and payouts remain disabled until their separate launch gates pass.
+
 ## Strategic product definition
 
 ZOVELI is a Kenya-born tourism and local-experience platform, with food as the first complete vertical—not a restaurant directory or delivery app. Its purpose is to connect trusted local supply with travelers through discovery, planning, booking, journey execution and memory.
