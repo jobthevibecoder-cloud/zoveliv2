@@ -32,7 +32,7 @@ async function ListingModerationContent(){
  ]);
  if(foodError||verificationError)throw new Error("Could not load food verification details.");
  const foodById=new Map(((foodRows||[]) as FoodDetails[]).map(item=>[item.listing_id,item] as const));
- const verificationById=new Map(((verificationRows||[]) as FoodVerification[]).map(item=>[item.listing_id,item]));
+ const verificationById=new Map(((verificationRows||[]) as FoodVerification[]).map(item=>[item.listing_id,item] as const));
  const rows=baseRows.map(item=>({...item,foodDetails:foodById.get(item.id)||null,foodVerification:verificationById.get(item.id)||null}));
  const pending=rows.filter(item=>item.status==="pending_review");
  const reviewed=rows.filter(item=>item.status!=="pending_review");
