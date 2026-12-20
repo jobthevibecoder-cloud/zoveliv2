@@ -346,3 +346,10 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - This was an invalid test assumption, not a reason to weaken the production RLS policy: provider updates are intentionally restricted to is_demo=false listings. Synthetic demo listings must remain immutable to provider accounts.
 - Updated the isolated test to use the local-only Supabase service role for the metadata mutation used to exercise the database invalidation trigger. It still verifies that the prior food verification is removed, the confirmation timestamp is cleared and the listing returns to pending review.
 - The revised RLS test and application build remain to be rerun. Production remains untouched.
+
+## CI runner rate-limit hardening — 20 December 2026
+
+- The corrected local demo seed completed successfully. The cross-account RLS test was being revised to use the local service role for the isolated database-trigger mutation; demo provider accounts remain unable to edit is_demo=true rows by design.
+- A subsequent run stopped before Supabase startup because the setup action's unauthenticated latest CLI release lookup hit GitHub API rate limits. This is infrastructure setup, not an application or migration failure.
+- Pinned Supabase CLI to the current v3.7.0 release and supplied the workflow's GitHub token. The cleanup step now runs only if the CLI setup succeeded, avoiding a secondary supabase command not found error.
+- A new workflow run is required to verify the revised demo RLS script, app build and public route smoke tests.
