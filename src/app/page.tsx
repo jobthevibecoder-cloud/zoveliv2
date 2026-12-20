@@ -12,7 +12,7 @@ type ListingWithDistance=Listing&{distanceKm:number|null};
 function distanceKm(lat1:number,lng1:number,lat2:number,lng2:number){const rad=(n:number)=>n*Math.PI/180;const dLat=rad(lat2-lat1),dLng=rad(lng2-lng1);const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLng/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 function money(value: number | null, currency: string) {
   if (value === null) return "Ask for details";
-  return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(value / 100);
+  return "From "+new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(value / 100);
 }
 function DiscoveryFallback() {
   return <section id="discover" className="section section-discover"><div className="section-heading"><div><p className="eyebrow">Start with something delicious</p><h2>Discover local food.</h2><p className="muted">Loading the latest places…</p></div></div><div className="empty-state"><span className="empty-icon">✳</span><h3>Finding places nearby.</h3><p>Loading the verified catalogue.</p></div></section>;
