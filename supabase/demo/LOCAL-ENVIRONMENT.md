@@ -12,22 +12,23 @@ This is the selected zero-recurring-hosted-cost route for ZOVELI V2 synthetic te
 - Never present synthetic provider verification, reviews, ratings, or listings as real.
 - Payment attempts are simulation records only; no processor credentials, real charges, payouts, or webhooks.
 
-## Important schema reproducibility blocker
+## Schema baseline and validation status
 
-The current repository contains provider/trust feature migrations, but it does not contain a complete baseline migration for the core public schema currently present in the V2 database. There is also no committed `supabase/config.toml`. Therefore a clean local stack cannot yet reproduce the current app database by simply running `supabase start` and `supabase db reset`.
+A schema-only baseline has now been reconstructed from the live V2 catalog and committed as `supabase/migrations/20261219093847_zoveliv2_initial_platform_schema.sql`. It creates only the core platform schema, indexes, RLS policies and Auth profile bootstrap trigger. It does not export rows, Auth identities, Storage objects, secrets or environment values. Three missing early hardening migration versions are represented by no-op history markers because their final safe policies/helpers are already folded into the baseline.
 
-Do not work around this by inserting fixture rows into production or by guessing missing table definitions. The baseline schema must first be recovered as schema-only DDL and committed as a reviewed migration. Schema export must exclude all row data and secrets. Review generated DDL for extensions, auth/storage dependencies, policies, triggers, functions, grants, and cron jobs before using it locally.
+The local stack configuration is committed at `supabase/config.toml` (Postgres 17, local Auth callback URLs). A GitHub Actions workflow now runs `supabase start`, `supabase db reset` and `supabase test db`. A pgTAP regression test checks that every public table has RLS and that anonymous discovery hides demo listings. This is not yet proven until the workflow passes; any SQL or migration failures must be fixed before fixtures are seeded.
 
-## Local bootstrap sequence (after baseline migration is reviewed)
+Do not push the reconstructed baseline as a new production migration. Its version already exists in the hosted migration history. It exists to make clean local resets reproducible; hosted V2 remains untouched.
+
+## Local bootstrap sequence
 
 1. Install Docker Desktop and the Supabase CLI on the development machine.
-2. Create/validate `supabase/config.toml` and a schema-only baseline migration.
-3. Start the local stack with `supabase start`.
-4. Apply all migrations and verify a clean reset using `supabase db reset`.
-5. Add the deterministic seed script only after all table constraints, triggers, and policies are verified.
-6. Seed only local Auth identities and DEMO fixture rows; ensure reset is repeatable.
-7. Run app checks and browser tests against the local URL and local anon/publishable key.
-8. Tear down the stack when finished with `supabase stop`.
+2. Run `supabase start` from the V2 repository.
+3. Run `supabase db reset`; this applies the baseline and every committed feature migration.
+4. Run `supabase test db` and confirm the local database regression tests pass.
+5. Only after reset/tests pass, run the local-only DEMO fixture script with an explicit local target guard.
+6. Run app and authenticated browser tests against local Supabase.
+7. Stop the stack with `supabase stop` when finished.
 
 ## Fixture acceptance
 
