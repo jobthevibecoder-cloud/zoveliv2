@@ -267,7 +267,7 @@ export async function moderateProviderListingAction(
   p_listing_id:listingId,p_decision:decision,p_review_message:reviewMessage
  });
  if(error){
-  if(error.code==="23514"&&decision==="publish")return {status:"error",message:"This provider is not verified yet. Complete provider verification before publishing its listing."};
+  if(error.code==="23514"&&decision==="publish")return {status:"error",message:"Current provider verification, clear compliance and independent food-detail verification are all required before publication."};
   if(error.code==="22023")return {status:"error",message:"Check the moderation decision and ensure a message is supplied for requested changes or rejection."};
   if(error.code==="42501")return {status:"error",message:"Administrator permission is required for this action."};
   if(error.code==="P0002")return {status:"error",message:"The listing could not be found. Refresh the queue."};
