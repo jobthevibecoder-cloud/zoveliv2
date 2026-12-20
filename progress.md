@@ -178,3 +178,21 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - PR #3 reviewed and squash-merged: https://github.com/jobthevibcoder-cloud/zoveliv2/pull/3. Merge commit: `88e1a7906b6aa180f024d0ccaa253785d116c4ff`.
 - Vercel production deployment from merge commit `dpl_HxA1FhE4RZWaojZboRDPkLu7kz3R` was BUILDING when checked; do not claim production READY until verified.
 - Next slice: admin listing moderation queue with publish/request-changes/reject decisions, audit history and provider-visible review feedback. Public listing discovery must continue to show only admin-approved published listings.
+
+## Admin listing moderation — 20 December 2026
+- User approved and activated provider application `kwa mato`; live Supabase confirms the provider workspace and `owner` membership were created.
+- User confirmed the provider dashboard is accessible and the provider can create a listing. The genuine non-demo listing `mutitika food flow` is live in Supabase with status `pending_review` and `published_at=NULL`.
+- PR #3 merged into main at `88e1a7906b6aa180f024d0ccaa253785d116c4ff`; production deployment `dpl_3puTq9KQrTsYhxnMPWj7BZopnDLc` is READY on main commit `2291edcc5db68310f8e835996727085dffaa2e6e`.
+- Began feature branch `feat/admin-listing-moderation` for admin review queue with decisions publish/request-changes/reject, reviewer audit fields, and provider-visible feedback.
+- Applied Supabase migration `20261220013017_admin_listing_moderation`. It adds listing review metadata and statuses `needs_changes` / `rejected`, an audit-logged admin-only moderation RPC, and a trigger that clears old reviewer feedback when a provider resubmits after changes.
+- Publication is explicitly gated: database RPC rejects publishing unless provider status is `verified` and `verified_at` is set. Current `kwa mato` provider is still `draft`, so its listing cannot be published yet.
+- The first preview build exposed a feature-branch base-tree issue (restore-lockfile script missing). Rebuilt the branch from the complete main Git tree; the corrected build now passes. The failed build did not affect production or customer records.
+- PR #4 is open and mergeable: https://github.com/jobthevibcoder-cloud/zoveliv2/pull/4 (3 commits ahead of main, 0 behind).
+- Latest preview deployment `dpl_APHA6H69oHt4fWe2s556vrmXp7kz` is READY on commit `0e5ab95c7c652ecc7da2465271c5fda5473e9498`. Preview: https://zoveliv2-551y21i3i-jobs-projects-b063fe64.vercel.app.
+- Smoke checks rendered /, /api/health, /provider, /admin/provider-applications and /admin/listings. Security tests reject unauthenticated moderation and block publish while the provider remains draft/unverified.
+- Next: user tests request-changes or reject on the existing pending listing and confirms the message is visible in the provider dashboard; then add admin provider verification before enabling publication, and run two-account RLS isolation tests.
+- Resolved preview build issue: reconstructed the feature branch using the complete main Git tree, retaining package.json, pnpm-lock reconstruction script and all base application files. Latest corrected branch build is READY.
+- Preview deployment `dpl_Ecsyq67xJCzjvLE4QJiEQ38FKdg3` READY on commit `8da5198d1ec9b9ac60d55a689da60bc8d57f181f`. URL: https://zoveliv2-qyyo45up9-jobs-projects-b063fe64.vercel.app.
+- Smoke checks rendered /, /api/health, /provider, /admin/provider-applications and /admin/listings.
+- Supabase security checks passed: unauthenticated moderation RPC rejected; attempted publish with admin identity rejected because linked provider is draft/unverified. Live listing remains `pending_review`, with `published_at=NULL` and no review metadata changed.
+- Cross-account RLS isolation and signed-in browser testing of request-changes/reject/provider feedback are still required. Do not publish `mutitika food flow` until provider verification has been separately reviewed and approved.

@@ -14,3 +14,11 @@
 .provider-new-listing>summary::-webkit-details-marker{display:none}
 .provider-new-listing[open]>summary{margin-bottom:14px}
 @media(max-width:760px){.provider-workspace-grid{grid-template-columns:1fr;gap:28px}}
+
+.listing-review-card{background:#fbf9f3;border:1px solid var(--line);padding:22px;margin-bottom:12px}
+.listing-review-card h3{font-family:Georgia,serif;font-size:28px;font-weight:500;margin:0}
+.listing-review-card>p{font-size:13px;color:#5f655c;line-height:1.65}
+.listing-review-card>small{font-size:10px;color:var(--muted);display:block;margin:10px 0 18px}
+.listing-moderation-form{border-top:1px solid var(--line);padding-top:18px;max-width:620px}
+.listing-review-history{align-items:flex-start}
+.listing-review-history>div{gap:4px}
