@@ -9,9 +9,9 @@ import { ProviderListingForm } from "@/components/provider-listing-form";
 export const metadata:Metadata={title:"Provider workspace"};
 type Provider={id:string;legal_name:string;public_name:string;country_code:string;region:string|null;city:string|null;contact_email:string|null;contact_phone:string|null;status:string;verified_at:string|null};
 type Membership={provider_id:string;membership_role:string};
-type Listing={id:string;provider_id:string;slug:string;title:string;description:string|null;region:string|null;city:string|null;address:string|null;currency:string;price_from_minor:number|null;status:string;created_at:string};
+type Listing={id:string;provider_id:string;slug:string;title:string;description:string|null;region:string|null;city:string|null;address:string|null;currency:string;price_from_minor:number|null;status:string;review_message:string|null;reviewed_at:string|null;created_at:string};
 const providerStatus:Record<string,string>={draft:"Workspace setup",pending_review:"Verification review",verified:"Verified provider",suspended:"Suspended",rejected:"Not approved"};
-const listingStatus:Record<string,string>={draft:"Draft",pending_review:"Awaiting listing review",published:"Published",hidden:"Hidden",archived:"Archived"};
+const listingStatus:Record<string,string>={draft:"Draft",pending_review:"Awaiting listing review",needs_changes:"Changes requested",rejected:"Not approved",published:"Published",hidden:"Hidden",archived:"Archived"};
 export default function ProviderWorkspacePage(){return <Suspense fallback={<main className="member-page"><p className="muted">Loading provider workspace…</p></main>}><ProviderWorkspaceContent/></Suspense>}
 async function ProviderWorkspaceContent(){
  await connection();
@@ -28,7 +28,7 @@ async function ProviderWorkspaceContent(){
  </main>;
  const [{data:providers,error:providerError},{data:listings,error:listingError}]=await Promise.all([
   supabase.from("providers").select("id,legal_name,public_name,country_code,region,city,contact_email,contact_phone,status,verified_at").in("id",providerIds),
-  supabase.from("listings").select("id,provider_id,slug,title,description,region,city,address,currency,price_from_minor,status,created_at").in("provider_id",providerIds).order("created_at",{ascending:false})
+  supabase.from("listings").select("id,provider_id,slug,title,description,region,city,address,currency,price_from_minor,status,review_message,reviewed_at,created_at").in("provider_id",providerIds).order("created_at",{ascending:false})
  ]);
  if(providerError||listingError)throw new Error("Could not load provider workspace data.");
  const allProviders=(providers||[]) as Provider[];
@@ -46,7 +46,7 @@ async function ProviderWorkspaceContent(){
     <div className="provider-workspace-grid">
      <div><h3>Business profile</h3>{canManage?<ProviderProfileForm provider={provider}/>:<p className="muted">You have view access to this provider workspace.</p>}</div>
      <div><h3>Listings</h3><p className="muted">{providerListings.length} listing(s). Only admin-approved listings can appear in public discovery.</p>
-      {providerListings.length?<div className="simple-list">{providerListings.map(item=><details className="provider-listing" key={item.id}><summary><span><b>{item.title}</b><small>{listingStatus[item.status]||item.status}</small></span></summary>{canManage?<ProviderListingForm providerId={provider.id} listing={item}/>:null}</details>)}</div>:<div className="mini-empty">No food listings created yet.</div>}
+      {providerListings.length?<div className="simple-list">{providerListings.map(item=><details className="provider-listing" key={item.id}><summary><span><b>{item.title}</b><small>{listingStatus[item.status]||item.status}</small></span></summary>{item.review_message?<p className="notice notice-warning">Admin feedback: {item.review_message}</p>:null}{item.reviewed_at?<small className="muted">Reviewed {new Date(item.reviewed_at).toLocaleDateString()}</small>:null}{canManage?<ProviderListingForm providerId={provider.id} listing={item}/>:null}</details>)}</div>:<div className="mini-empty">No food listings created yet.</div>}
       {canManage?<details className="provider-new-listing"><summary className="button button-primary">Create a food listing</summary><ProviderListingForm providerId={provider.id}/></details>:null}
      </div>
     </div>

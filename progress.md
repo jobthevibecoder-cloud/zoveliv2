@@ -178,3 +178,13 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - PR #3 reviewed and squash-merged: https://github.com/jobthevibcoder-cloud/zoveliv2/pull/3. Merge commit: `88e1a7906b6aa180f024d0ccaa253785d116c4ff`.
 - Vercel production deployment from merge commit `dpl_HxA1FhE4RZWaojZboRDPkLu7kz3R` was BUILDING when checked; do not claim production READY until verified.
 - Next slice: admin listing moderation queue with publish/request-changes/reject decisions, audit history and provider-visible review feedback. Public listing discovery must continue to show only admin-approved published listings.
+
+## Admin listing moderation — 20 December 2026
+- User approved and activated provider application `kwa mato`; live Supabase confirms the provider workspace and `owner` membership were created.
+- User confirmed the provider dashboard is accessible and the provider can create a listing. The genuine non-demo listing `mutitika food flow` is live in Supabase with status `pending_review` and `published_at=NULL`.
+- PR #3 merged into main at `88e1a7906b6aa180f024d0ccaa253785d116c4ff`; production deployment `dpl_3puTq9KQrTsYhxnMPWj7BZopnDLc` is READY on main commit `2291edcc5db68310f8e835996727085dffaa2e6e`.
+- Began feature branch `feat/admin-listing-moderation` for admin review queue with decisions publish/request-changes/reject, reviewer audit fields, and provider-visible feedback.
+- Applied Supabase migration `20261220013017_admin_listing_moderation`. It adds listing review metadata and statuses `needs_changes` / `rejected`, an audit-logged admin-only moderation RPC, and a trigger that clears old reviewer feedback when a provider resubmits after changes.
+- Publication is explicitly gated: database RPC rejects publishing unless provider status is `verified` and `verified_at` is set. Current `kwa mato` provider is still `draft`, so its listing cannot be published yet.
+- The first preview build exposed a feature-branch base-tree issue (restore-lockfile script missing). Branch is being reconstructed from the complete main tree before retrying; no production files or customer records were lost or changed by that failed preview build.
+- Next: finish the corrected preview build, test request-changes/reject with the existing pending listing, implement provider verification review so a compliant listing can eventually be published, and add two-account ownership denial tests.

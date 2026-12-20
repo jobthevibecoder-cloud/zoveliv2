@@ -201,3 +201,37 @@ export async function saveProviderListingAction(
  return {status:"success",message:status==="pending_review"?"Listing submitted for admin review.":"Listing draft created."};
 }
 
+
+
+export type ListingModerationActionState={status:"idle"|"success"|"error";message:string};
+
+export async function moderateProviderListingAction(
+ _previousState:ListingModerationActionState,
+ formData:FormData
+):Promise<ListingModerationActionState>{
+ const listingId=String(formData.get("listingId")||"");
+ const decision=String(formData.get("decision")||"");
+ const reviewMessage=clean(formData.get("reviewMessage"),1000)||null;
+ if(!validUuid(listingId))return {status:"error",message:"Invalid listing reference. Refresh the queue and retry."};
+ if(!["publish","needs_changes","reject"].includes(decision))return {status:"error",message:"Choose a valid moderation decision."};
+ if(decision!=="publish"&&!reviewMessage)return {status:"error",message:"Add a message explaining the requested changes or rejection."};
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {status:"error",message:"Your session has expired. Sign in again."};
+ const {data:role,error:roleError}=await supabase.from("user_roles").select("role")
+  .eq("user_id",user.id).eq("role","admin").maybeSingle();
+ if(roleError||!role)return {status:"error",message:"Administrator access is required to moderate listings."};
+ const {data:newStatus,error}=await supabase.rpc("moderate_provider_listing",{
+  p_listing_id:listingId,p_decision:decision,p_review_message:reviewMessage
+ });
+ if(error){
+  if(error.code==="23514"&&decision==="publish")return {status:"error",message:"This provider is not verified yet. Complete provider verification before publishing its listing."};
+  if(error.code==="22023")return {status:"error",message:"Check the moderation decision and ensure a message is supplied for requested changes or rejection."};
+  if(error.code==="42501")return {status:"error",message:"Administrator permission is required for this action."};
+  if(error.code==="P0002")return {status:"error",message:"The listing could not be found. Refresh the queue."};
+  return {status:"error",message:"The moderation decision could not be saved. Refresh and retry."};
+ }
+ const label=newStatus==="published"?"published":newStatus==="needs_changes"?"returned to the provider for changes":"rejected";
+ revalidatePath("/admin/listings");revalidatePath("/provider");revalidatePath("/");
+ return {status:"success",message:"Listing "+label+"."};
+}
