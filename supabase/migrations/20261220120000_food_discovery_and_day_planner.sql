@@ -42,26 +42,21 @@ revoke all on public.food_listing_details from anon, authenticated;
 grant select on public.food_listing_details to anon, authenticated;
 grant insert, update, delete on public.food_listing_details to authenticated;
 
-create policy food_details_select_eligible on public.food_listing_details
+create policy food_details_select_public on public.food_listing_details
 for select to anon, authenticated
 using (
+  exists (
+    select 1 from public.listings l join public.providers p on p.id=l.provider_id
+    where l.id=listing_id and l.status='published' and l.is_demo=false
+      and p.status='verified' and p.verification_status='verified'
+      and p.verification_expires_at>now() and p.compliance_status='clear'
+  )
+);
+create policy food_details_select_provider on public.food_listing_details
+for select to authenticated
+using (
   private.is_admin()
-  or exists (
-    select 1 from public.listings l
-    where l.id = listing_id and private.can_manage_provider(l.provider_id)
-  )
-  or exists (
-    select 1
-    from public.listings l
-    join public.providers p on p.id = l.provider_id
-    where l.id = listing_id
-      and l.status = 'published'
-      and l.is_demo = false
-      and p.status = 'verified'
-      and p.verification_status = 'verified'
-      and p.verification_expires_at > now()
-      and p.compliance_status = 'clear'
-  )
+  or exists (select 1 from public.listings l where l.id=listing_id and private.can_manage_provider(l.provider_id))
 );
 
 create policy food_details_insert_provider on public.food_listing_details
