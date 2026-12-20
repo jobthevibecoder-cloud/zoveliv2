@@ -409,3 +409,13 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - No current authenticated browser automation has exercised the collection editor, provider form or traveller planner interactions. CI verifies the schema/RPC/RLS and public route rendering, not every interactive form.
 - Vercel preview/production deployment has not been made for this exact latest code commit. Earlier preview deployment(s) do not prove the latest source. Production database and real provider records remain untouched.
 - PR #14 remains draft pending interactive preview acceptance, final review and explicit merge decision.
+
+## Production schema rollout and preview smoke test — 20 December 2026
+
+- Applied the eight additive food-discovery/day-planner/verification/collection migrations to production project ynnddaqxsykfmpvxcuxz using the Supabase migration workflow. The resulting production migration versions are recorded in Supabase and the corresponding repository migration filenames have been renamed to match those exact versions.
+- Production post-migration read-only audit: 1 Auth user, 0 demo Auth users, 0 demo listings, 0 food detail rows, 0 food verification rows, 0 food collections/items, 0 bookings. RLS is enabled on all four new tables and all eight itinerary-planning columns exist.
+- Existing production supply was unchanged: provider kwa mato remains draft/not_submitted, listing mutitika food flow remains draft and non-demo. No real provider was verified and no synthetic data was inserted.
+- Preview deployment dpl_ACUQBvZ18utc3F2L4hexiKbL6eZr (commit 72c9816) was READY. It contains the same application source as the current branch; the only later commit changes migration filenames to match the production-applied versions.
+- Preview smoke tests: homepage 200 with the empty-catalogue state and Near me control; API health 200/ok; anonymous /admin/food-collections and /member/day redirect to sign-in; nonexistent collection and both draft/demo listing detail routes render 404. Homepage did not contain the demo identity or draft listing.
+- Vercel refused a new exact-head preview deployment because the free daily deployment API quota (>100 deployments) is exhausted for 24 hours. No paid plan or billing change was made.
+- Authenticated interactive browser acceptance remains outstanding. PR #14 stays draft and has not been merged; production app deployment has not been changed.
