@@ -33,6 +33,16 @@ async function main() {
   const publicDemoListings = await rows(anon, "listings", "id,slug").then((items) => items.filter((item) => item.slug.startsWith("demo-")));
   assert.equal(publicDemoListings.length, 0, "anonymous discovery must not expose synthetic demo listings");
 
+  const traveller = await signedIn("traveller");
+  const demoListings = await rows(traveller.client,"listings","id,slug,is_demo").then(items=>items.filter(item=>item.slug==="demo-charlie-published-fixture"));
+  assert.equal(demoListings.length,1,"local demo traveller can inspect the synthetic published listing");
+  assert.equal(demoListings[0].is_demo,true,"the planner fixture remains explicitly marked demo");
+  const demoDetails = await rows(traveller.client,"food_listing_details","listing_id,menu_summary").then(items=>items.filter(item=>item.listing_id===demoListings[0].id));
+  assert.equal(demoDetails.length,1,"local demo traveller can read synthetic food details for planner acceptance");
+  assert.match(demoDetails[0].menu_summary,/DEMO ONLY/,"synthetic menu content is visibly marked DEMO");
+  const hiddenReviews = await rows(traveller.client,"food_listing_verifications","listing_id");
+  assert.equal(hiddenReviews.length,0,"non-admin demo traveller cannot read private food verification reviews");
+
   const alpha = await signedIn("alpha");
   const bravo = await signedIn("bravo");
   for (const [name, session] of [["alpha", alpha], ["bravo", bravo]]) {
@@ -51,7 +61,7 @@ async function main() {
     assert(documents.length > 0, `${name} can read their own synthetic evidence metadata`);
     assert(documents.every((row) => row.provider_id === expectedProvider), `${name} cannot read another provider's private evidence`);
   }
-  console.log("Local RLS acceptance passed: public demo isolation and alpha/bravo account boundaries.");
+  console.log("Local RLS acceptance passed: public demo isolation, planner demo fixtures, private food-review isolation and alpha/bravo account boundaries.");
 }
 
 main().catch((error) => {
