@@ -30,7 +30,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
  if(itemError||placeError)throw new Error("Could not load your day plan.");
  const ids=(items||[]).map(x=>x.listing_id);
  const {data:rows}=ids.length?await supabase.from("listings").select("id,title,city,address,currency,food_details:food_listing_details(category,menu_summary,opening_hours,average_visit_minutes,latitude,longitude,booking_required)").in("id",ids):{data:[]};
- const byId=new Map((rows||[]).map(x=>[x.id,x]));
+ const byId=new Map((rows||[]).map(x=>[x.id,x] as const));
  const stops=(items||[]).map(x=>({...x,listing:byId.get(x.listing_id)||null}));
  const start=Number(day.start_time.slice(0,2))*60+Number(day.start_time.slice(3,5));
  const dayKey=day.service_date?dayNames[new Date(day.service_date+"T00:00:00Z").getUTCDay()]:null;
@@ -38,7 +38,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
  const schedule=stops.map(stop=>{const listing:any=stop.listing;const food=Array.isArray(listing?.food_details)?listing.food_details[0]:listing?.food_details;const mins=stop.duration_minutes??food?.average_visit_minutes??60;const from=cursor,to=from+mins;const open=dayKey&&food?openDuring(food.opening_hours,dayKey,from,to):null;if(stop.planned_cost_minor===null)unknownCost=true;else totalCost+=stop.planned_cost_minor;cursor=to+day.travel_buffer_minutes;return {...stop,listing,food,from,to,mins,open};});
  const totalMinutes=schedule.reduce((n,x)=>n+x.mins,0)+Math.max(0,stops.length-1)*day.travel_buffer_minutes+(day.start_location&&stops.length?day.travel_buffer_minutes:0);
  const overBudget=day.budget_minor!==null&&totalCost>day.budget_minor,overTime=totalMinutes>day.available_minutes,overMidnight=start+totalMinutes>1440;
- const coords=schedule.map(x=>x.food?.latitude!==null&&x.food?.longitude!==null?x.food.latitude+","+x.food.longitude:null).filter(Boolean) as string[];
+ const coords=schedule.map(x=>x.food&&x.food.latitude!==null&&x.food.longitude!==null?x.food.latitude+","+x.food.longitude:null).filter(Boolean) as string[];
  const routeOrigin=day.start_location||(coords.length>1?coords[0]:null);
  const routeWaypoints=day.start_location?coords.slice(0,-1):coords.slice(1,-1);
  const routeUrl=coords.length?"https://www.google.com/maps/dir/?api=1"+(routeOrigin?"&origin="+encodeURIComponent(routeOrigin):"")+"&destination="+encodeURIComponent(coords[coords.length-1])+(routeWaypoints.length?"&waypoints="+encodeURIComponent(routeWaypoints.join("|")):"")+"&travelmode="+(day.travel_mode==="driving"?"driving":day.travel_mode==="cycling"?"bicycling":day.travel_mode==="public_transport"?"transit":"walking"):null;
