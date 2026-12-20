@@ -135,3 +135,10 @@ The two companion plans should be treated as related but not perfectly identical
 ## Definition of a finished initial product
 
 The initial product is not a fully expanded Africa-wide marketplace. It is a dependable, controlled food-first journey in one selected destination, using genuine verified supply and proving the complete discover-to-My-Days lifecycle with real users and providers. The platform architecture must make later verticals possible without premature implementation of every future feature.
+
+## Production snapshot — 20 December 2026
+- PR #13 is merged as `8040ee5ddefc20c226bf5120f95d435fd3abce4a`; production Vercel deployment is READY.
+- Read-only production smoke tests passed for all currently implemented public/auth/member/provider/admin/legal routes. Health endpoint reports production OK. Demo and unpublished detail routes render streamed not-found content without leaking their records.
+- No demo records were found in production; no cleanup/deletion was required. The one live account has admin, provider and traveller roles. One approved application has provisioned the `kwa mato` provider workspace; the provider is still draft/unverified and `mutitika food flow` is still draft. There are no bookings, reviews, itineraries, saved places, support/privacy requests or consent receipts.
+- Supabase is healthy; leaked-password protection remains a security warning. No signed-in production E2E or payment transaction was attempted. Production checks were read-only.
+- Current implemented journeys and remaining gaps are described in the status sections below; full product completion remains gated by real verified supply, booking/fulfilment, offline My Day, field operations, operational security and pilot economics.
