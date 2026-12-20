@@ -87,6 +87,22 @@ using (
   or exists (select 1 from public.listings l where l.id = listing_id and private.can_manage_provider(l.provider_id))
 );
 
+-- Reserved local demo identities can inspect synthetic listings in the isolated local test stack.
+-- There are no demo identities or demo rows in production; public discovery still filters is_demo=false.
+create policy local_demo_users_read_demo_listings on public.listings
+for select to authenticated
+using (is_demo = true and coalesce((select auth.jwt()->>'email'),'') like '%@demo.zoveli.invalid');
+
+create policy local_demo_users_read_demo_food_details on public.food_listing_details
+for select to authenticated
+using (
+  exists (
+    select 1 from public.listings l
+    where l.id = listing_id and l.is_demo = true
+      and coalesce((select auth.jwt()->>'email'),'') like '%@demo.zoveli.invalid'
+  )
+);
+
 create or replace function public.move_itinerary_stop(p_itinerary_id uuid, p_item_id uuid, p_direction text)
 returns void
 language plpgsql
