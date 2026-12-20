@@ -333,3 +333,9 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Corrected with private.food_listing_publicly_eligible(uuid), a restricted security-definer predicate that returns only a boolean eligibility result. The public RLS policy now calls this helper; anonymous users still receive no direct SELECT privilege on providers or food verification records.
 - Added pgTAP assertions for the restricted helper and absence of anonymous provider-table access. A fresh CI run is required to confirm all database tests, demo seed/RLS acceptance and application build pass.
 - Production remains unchanged; no production data or verification state was written.
+
+## Latest CI regression findings — 20 December 2026
+
+- The corrected public eligibility helper passed the full pgTAP suite: 13 database tests passed, and all migrations rebuilt successfully.
+- The next stage exposed a demo seed conflict target mismatch: food_listing_details is keyed by listing_id, while the generic seed helper defaulted to id. The local seed now explicitly upserts on listing_id.
+- The remaining acceptance sequence (demo seed, cross-account RLS, app build and route smoke tests) must be rerun against the new commit before merge. No production state has been changed.
