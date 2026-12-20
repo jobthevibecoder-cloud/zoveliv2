@@ -66,14 +66,30 @@ jobs:
             sleep 2
           done
           test -s /tmp/zoveli-health.json
-          curl --fail --silent http://127.0.0.1:3000/ > /tmp/zoveli-home.html
-          grep -q "Discover local food" /tmp/zoveli-home.html
+          home_status=$(curl --silent --show-error --output /tmp/zoveli-home.html --write-out "%{http_code}" http://127.0.0.1:3000/)
+          echo "Homepage HTTP status: $home_status"
+          if [ "$home_status" != "200" ]; then
+            cat /tmp/zoveli-next.log
+            head -c 5000 /tmp/zoveli-home.html || true
+            exit 1
+          fi
+          if ! grep -qi "Find your next" /tmp/zoveli-home.html; then
+            echo "Homepage did not contain its expected hero content"
+            cat /tmp/zoveli-next.log
+            head -c 5000 /tmp/zoveli-home.html
+            exit 1
+          fi
           if grep -q "DEMO Charlie Published Fixture" /tmp/zoveli-home.html; then
             echo "Synthetic listing leaked into public homepage"
             exit 1
           fi
-          detail_status=$(curl --silent --output /dev/null --write-out "%{http_code}" http://127.0.0.1:3000/places/demo-charlie-published-fixture)
-          test "$detail_status" = "404"
+          detail_status=$(curl --silent --show-error --output /tmp/zoveli-detail.html --write-out "%{http_code}" http://127.0.0.1:3000/places/demo-charlie-published-fixture)
+          echo "DEMO place detail HTTP status: $detail_status"
+          if [ "$detail_status" != "404" ]; then
+            cat /tmp/zoveli-next.log
+            head -c 5000 /tmp/zoveli-detail.html || true
+            exit 1
+          fi
       - name: Stop local stack
         if: always()
         run: supabase stop --no-backup
