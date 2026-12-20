@@ -478,11 +478,11 @@ export async function addItineraryStopAction(formData:FormData){
  const {data:day,error:dayError}=await supabase.from("itineraries").select("id,currency").eq("id",itineraryId).eq("user_id",user.id).maybeSingle();
  if(dayError||!day)throw new Error("This day could not be found.");
  const localDemo=Boolean(user.email?.endsWith("@demo.zoveli.invalid")&&/localhost|127\.0\.0\.1/.test(process.env.NEXT_PUBLIC_SUPABASE_URL||""));
- const {data:listing,error:listingError}=await supabase.from("listings").select("id,provider_id,currency,price_from_minor,status,is_demo,provider:providers!inner(status,verification_status,verification_expires_at,compliance_status)").eq("id",listingId).eq("status","published").eq("is_demo",localDemo).maybeSingle();
+ const {data:listing,error:listingError}=await supabase.from("listings").select("id,provider_id,currency,price_from_minor,status,is_demo").eq("id",listingId).eq("status","published").eq("is_demo",localDemo).maybeSingle();
  if(listingError||!listing)throw new Error("Only eligible published places can be added to a day.");
  if(!localDemo){
-  const provider=Array.isArray(listing.provider)?listing.provider[0]:listing.provider;
-  if(!provider||provider.status!=="verified"||provider.verification_status!=="verified"||!provider.verification_expires_at||new Date(provider.verification_expires_at)<=new Date()||provider.compliance_status!=="clear")throw new Error("This provider's current verification could not be confirmed.");
+  const {data:provider,error:providerError}=await supabase.from("providers").select("status,verification_status,verification_expires_at,compliance_status").eq("id",listing.provider_id).maybeSingle();
+  if(providerError||!provider||provider.status!=="verified"||provider.verification_status!=="verified"||!provider.verification_expires_at||new Date(provider.verification_expires_at)<=new Date()||provider.compliance_status!=="clear")throw new Error("This provider's current verification could not be confirmed.");
  }
  if(listing.currency!==day.currency)throw new Error("This place uses a different currency from your day. Create a separate day for that currency.");
  const {data:details,error:detailsError}=await supabase.from("food_listing_details").select("average_visit_minutes,booking_required").eq("listing_id",listingId).maybeSingle();
