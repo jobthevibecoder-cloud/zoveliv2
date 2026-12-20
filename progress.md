@@ -393,3 +393,10 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Next compiled successfully and TypeScript passed, but Next.js Cache Components rejected prerendering the authenticated /admin/food-collections page because it reads session/database state. Added connection() to make the admin page request live server data.
 - Added the same explicit dynamic connection to the public /food-collections/[slug] route, which also loads request-time database content.
 - A fresh build and route smoke test are required against these changes. No production deployment or data mutation has occurred.
+
+## Next.js blocking-route configuration — 20 December 2026
+
+- The collection-enabled run passed all migrations, all pgTAP tests, local demo seeding and cross-account RLS.
+- The build still rejected /admin/food-collections even with connection(), because Cache Components requires a blocking route or a Suspense boundary for request-time session/database access.
+- Set export const instant = false on the authenticated admin collection page and the public collection detail page, matching Next.js 16's documented blocking-route option. Kept connection() for explicit request-time behavior.
+- A fresh build and route smoke run is required for the latest route configuration.
