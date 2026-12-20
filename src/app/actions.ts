@@ -94,6 +94,42 @@ function priceFromForm(raw:string):number|null|undefined{
  return Number.isSafeInteger(parsed)&&parsed>=0?parsed:undefined;
 }
 
+function splitTags(raw:FormDataEntryValue|null,max=12):string[]{
+ return [...new Set(String(raw||"").split(",").map(v=>clean(v,40).toLowerCase()).filter(Boolean))].slice(0,max);
+}
+function parseOpeningHours(raw:FormDataEntryValue|null):Record<string,{open:string;close:string}[]|{closed:true}>|null{
+ const value=String(raw||"").trim();
+ if(!value)return {};
+ const aliases:Record<string,string>={mon:"mon",monday:"mon",tue:"tue",tues:"tue",tuesday:"tue",wed:"wed",wednesday:"wed",thu:"thu",thur:"thu",thurs:"thu",thursday:"thu",fri:"fri",friday:"fri",sat:"sat",saturday:"sat",sun:"sun",sunday:"sun"};
+ const result:Record<string,{open:string;close:string}[]|{closed:true}>={};
+ for(const line of value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)){
+  const match=line.match(/^([A-Za-z]+)\s*:\s*(closed|\d{2}:\d{2}\s*-\s*\d{2}:\d{2})$/i);
+  if(!match)return null;
+  const day=aliases[match[1].toLowerCase()];
+  if(!day||result[day])return null;
+  if(match[2].toLowerCase()==="closed"){result[day]={closed:true};continue;}
+  const [open,close]=match[2].split("-").map(v=>v.trim());
+  const valid=(v:string)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+  if(!valid(open)||!valid(close)||open>=close)return null;
+  result[day]=[{open,close}];
+ }
+ return result;
+}
+function foodDetailsFromForm(formData:FormData){
+ const category=String(formData.get("foodCategory")||"restaurant");
+ const categories=["street_food","restaurant","cafe","bakery","market","food_experience","local_specialty"];
+ const duration=Number(formData.get("averageVisitMinutes")||60);
+ const priceLevelRaw=String(formData.get("priceLevel")||"");
+ const priceLevel=priceLevelRaw?Number(priceLevelRaw):null;
+ const latRaw=String(formData.get("latitude")||"").trim(),lngRaw=String(formData.get("longitude")||"").trim();
+ const latitude=latRaw?Number(latRaw):null,longitude=lngRaw?Number(lngRaw):null;
+ const openingHours=parseOpeningHours(formData.get("openingHours"));
+ if(!categories.includes(category)||!Number.isInteger(duration)||duration<10||duration>360||openingHours===null)return null;
+ if((latRaw&&!Number.isFinite(latitude))||(lngRaw&&!Number.isFinite(longitude))||(latitude!==null&&(latitude < -90||latitude>90))||(longitude!==null&&(longitude < -180||longitude>180))||((latitude===null)!==(longitude===null)))return null;
+ if(priceLevel!==null&&(!Number.isInteger(priceLevel)||priceLevel<1||priceLevel>4))return null;
+ return {category,tags:splitTags(formData.get("foodTags")),dietary_tags:splitTags(formData.get("dietaryTags")),menu_summary:clean(formData.get("menuSummary"),2000)||null,opening_hours:openingHours,average_visit_minutes:duration,latitude,longitude,price_level:priceLevel,last_confirmed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+}
+
 async function hasProviderManagementAccess(supabase:Awaited<ReturnType<typeof createClient>>,providerId:string,userId:string){
  const {data,error}=await supabase.from("provider_memberships")
   .select("membership_role").eq("provider_id",providerId).eq("user_id",userId)
@@ -165,6 +201,8 @@ export async function saveProviderListingAction(
  const currency=clean(formData.get("currency"),3).toUpperCase();
  const price=priceFromForm(String(formData.get("priceFromMinor")||""));
  const status=String(formData.get("status")||"draft");
+ const foodDetails=foodDetailsFromForm(formData);
+ if(!foodDetails)return {status:"error",message:"Check the food category, opening-hours lines, visit duration, price level and map coordinates."};
  if(!validUuid(providerId))return {status:"error",message:"Invalid provider workspace. Refresh and retry."};
  if(listingId&&!validUuid(listingId))return {status:"error",message:"Invalid listing reference. Refresh and retry."};
  if(title.length<2)return {status:"error",message:"A listing title must contain at least two characters."};
@@ -186,7 +224,9 @@ export async function saveProviderListingAction(
    published_at:null,updated_at:updatedAt
   }).eq("id",listingId).eq("provider_id",providerId).select("id").maybeSingle();
   if(error||!updated)return {status:"error",message:"The listing could not be updated. It may not belong to this provider or may no longer be editable."};
-  revalidatePath("/provider");
+  const {error:detailsError}=await supabase.from("food_listing_details").upsert({listing_id:listingId,...foodDetails},{onConflict:"listing_id"});
+  if(detailsError)return {status:"error",message:"The listing details were saved, but food information could not be saved. Refresh and retry."};
+  revalidatePath("/provider");revalidatePath("/");
   return {status:"success",message:status==="pending_review"?"Listing changes submitted for admin review.":"Listing draft saved."};
  }
  const slugBase=title.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
@@ -197,7 +237,9 @@ export async function saveProviderListingAction(
   region,city,address,currency,price_from_minor:price,status,is_demo:false,published_at:null
  }).select("id").maybeSingle();
  if(error||!created)return {status:"error",message:"The listing could not be created. Check the details and retry."};
- revalidatePath("/provider");
+ const {error:detailsError}=await supabase.from("food_listing_details").insert({listing_id:created.id,...foodDetails});
+ if(detailsError)return {status:"error",message:"The listing was created, but its food details could not be saved. Edit the listing and retry."};
+ revalidatePath("/provider");revalidatePath("/");
  return {status:"success",message:status==="pending_review"?"Listing submitted for admin review.":"Listing draft created."};
 }
 
@@ -372,4 +414,65 @@ export async function submitProviderReportAction(
  const {error}=await supabase.rpc("create_provider_report",{p_provider_id:providerId,p_listing_id:listingId,p_category:category,p_description:description});
  if(error)return trustError("Your report could not be submitted. Please check the details and retry.");
  revalidatePath("/admin/trust");return trustSuccess("Thank you. Your report has been sent to the ZOVELI trust team.");
+}
+
+export async function updateDayPlanningAction(formData:FormData){
+ const itineraryId=String(formData.get("itineraryId")||"");
+ if(!validUuid(itineraryId))throw new Error("Invalid day reference.");
+ const startLocation=clean(formData.get("startLocation"),200)||null;
+ const startTime=String(formData.get("startTime")||"09:00");
+ const availableMinutes=Number(formData.get("availableMinutes")||480);
+ const budgetRaw=String(formData.get("budget")||"").trim();
+ const budgetMinor=budgetRaw?Math.round(Number(budgetRaw)*100):null;
+ const travelBuffer=Number(formData.get("travelBufferMinutes")||15);
+ const travelMode=String(formData.get("travelMode")||"walking");
+ const walkingTolerance=String(formData.get("walkingTolerance")||"moderate");
+ const interests=splitTags(formData.get("interests"),12);
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)||!Number.isInteger(availableMinutes)||availableMinutes<30||availableMinutes>1440||!Number.isInteger(travelBuffer)||travelBuffer<0||travelBuffer>180)throw new Error("Check the start time, available time and travel buffer.");
+ if(budgetMinor!==null&&(!Number.isSafeInteger(budgetMinor)||budgetMinor<0))throw new Error("Enter a valid budget amount.");
+ if(!["walking","cycling","driving","public_transport"].includes(travelMode)||!["low","moderate","high"].includes(walkingTolerance))throw new Error("Choose valid travel preferences.");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fmember");
+ const {data:updated,error}=await supabase.from("itineraries").update({start_location:startLocation,start_time:startTime+":00",available_minutes:availableMinutes,budget_minor:budgetMinor,travel_buffer_minutes:travelBuffer,travel_mode:travelMode,walking_tolerance:walkingTolerance,interests,updated_at:new Date().toISOString()}).eq("id",itineraryId).eq("user_id",user.id).select("id").maybeSingle();
+ if(error||!updated)throw new Error("Could not save the day-planning preferences.");
+ revalidatePath("/member/days/"+itineraryId);revalidatePath("/member");
+}
+
+export async function addItineraryStopAction(formData:FormData){
+ const itineraryId=String(formData.get("itineraryId")||""),listingId=String(formData.get("listingId")||"");
+ if(!validUuid(itineraryId)||!validUuid(listingId))throw new Error("Choose a valid day and place.");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fmember");
+ const {data:day,error:dayError}=await supabase.from("itineraries").select("id,currency").eq("id",itineraryId).eq("user_id",user.id).maybeSingle();
+ if(dayError||!day)throw new Error("This day could not be found.");
+ const {data:listing,error:listingError}=await supabase.from("listings").select("id,provider_id,currency,price_from_minor,status,is_demo,provider:providers!inner(status,verification_status,verification_expires_at,compliance_status)").eq("id",listingId).eq("status","published").eq("is_demo",false).maybeSingle();
+ if(listingError||!listing)throw new Error("Only genuine published places can be added to a day.");
+ const provider=Array.isArray(listing.provider)?listing.provider[0]:listing.provider;
+ if(!provider||provider.status!=="verified"||provider.verification_status!=="verified"||!provider.verification_expires_at||new Date(provider.verification_expires_at)<=new Date()||provider.compliance_status!=="clear")throw new Error("This provider's current verification could not be confirmed.");
+ if(listing.currency!==day.currency)throw new Error("This place uses a different currency from your day. Create a separate day for that currency.");
+ const {data:details}=await supabase.from("food_listing_details").select("average_visit_minutes,booking_required").eq("listing_id",listingId).maybeSingle();
+ const {data:existing,error:itemsError}=await supabase.from("itinerary_items").select("id").eq("itinerary_id",itineraryId).eq("listing_id",listingId).maybeSingle();
+ if(itemsError)throw new Error("Could not check the existing stops.");
+ if(existing)throw new Error("This place is already in your day.");
+ const {data:items}=await supabase.from("itinerary_items").select("position").eq("itinerary_id",itineraryId).order("position",{ascending:false}).limit(1);
+ const position=(items?.[0]?.position??-1)+1;
+ const {error}=await supabase.from("itinerary_items").insert({itinerary_id:itineraryId,listing_id:listingId,position,quantity:1,duration_minutes:details?.average_visit_minutes??60,planned_cost_minor:listing.price_from_minor,booking_required:Boolean(details?.booking_required),stop_status:"planned"});
+ if(error)throw new Error("Could not add this place to your day.");
+ revalidatePath("/member/days/"+itineraryId);revalidatePath("/member");
+}
+
+export async function removeItineraryStopAction(formData:FormData){
+ const itineraryId=String(formData.get("itineraryId")||""),itemId=String(formData.get("itemId")||"");
+ if(!validUuid(itineraryId)||!validUuid(itemId))throw new Error("Invalid stop reference.");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fmember");
+ const {error}=await supabase.from("itinerary_items").delete().eq("id",itemId).eq("itinerary_id",itineraryId);
+ if(error)throw new Error("Could not remove this stop.");
+ revalidatePath("/member/days/"+itineraryId);
+}
+
+export async function moveItineraryStopAction(formData:FormData){
+ const itineraryId=String(formData.get("itineraryId")||""),itemId=String(formData.get("itemId")||""),direction=String(formData.get("direction")||"");
+ if(!validUuid(itineraryId)||!validUuid(itemId)||!["up","down"].includes(direction))throw new Error("Invalid stop movement.");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fmember");
+ const {error}=await supabase.rpc("move_itinerary_stop",{p_itinerary_id:itineraryId,p_item_id:itemId,p_direction:direction});
+ if(error)throw new Error("Could not reorder this stop. Refresh and try again.");
+ revalidatePath("/member/days/"+itineraryId);
 }
