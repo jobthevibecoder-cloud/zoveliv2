@@ -1,4 +1,5 @@
 -- Public food facts are exposed only while their independent review remains current.
+grant usage on schema private to anon,authenticated;
 create or replace function private.food_listing_verification_is_current(p_listing_id uuid)
 returns boolean
 language sql
