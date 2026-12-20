@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {addFoodCollectionItemAction,removeFoodCollectionItemAction,saveFoodCollectionAction} from "@/app/actions";
 type Collection={id:string;slug:string;title:string;description:string|null;status:string;sort_order:number};
-type Eligible={listing_id:string;slug:string;title:string;city:string|null;currency:string;price_from_minor:number|null};
+type Eligible={listing_id:string;slug:string;title:string;city:string|null};
 type CollectionItem={collection_id:string;listing_id:string;sort_order:number;listing:{slug:string;title:string;city:string|null}|{slug:string;title:string;city:string|null}[]|null};
 export default async function AdminFoodCollectionsPage(){
  const supabase=await createClient();
