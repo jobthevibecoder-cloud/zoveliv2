@@ -33,6 +33,26 @@ async function main() {
   const publicDemoListings = await rows(anon, "listings", "id,slug").then((items) => items.filter((item) => item.slug.startsWith("demo-")));
   assert.equal(publicDemoListings.length, 0, "anonymous discovery must not expose synthetic demo listings");
 
+  const admin = await signedIn("admin");
+  const pendingDemoListingId = "d4000000-0000-4000-8000-000000000003";
+  const blockedPublish = await admin.client.rpc("moderate_provider_listing",{p_listing_id:pendingDemoListingId,p_decision:"publish",p_review_message:null});
+  assert.equal(blockedPublish.error?.code,"23514","admin cannot publish a listing before independent food-detail verification");
+  const incompleteVerification = await admin.client.rpc("review_food_listing_details",{
+    p_listing_id:pendingDemoListingId,p_decision:"verified",
+    p_checks:{business_identity:true,physical_location:true,food_menu:true,operating_hours:true,price_accuracy:true,food_safety:false},
+    p_notes:"DEMO ONLY: food safety check intentionally incomplete."
+  });
+  assert.equal(incompleteVerification.error?.code,"23514","food verification cannot pass with an incomplete checklist");
+  const verifiedDetails = await admin.client.rpc("review_food_listing_details",{
+    p_listing_id:pendingDemoListingId,p_decision:"verified",
+    p_checks:{business_identity:true,physical_location:true,food_menu:true,operating_hours:true,price_accuracy:true,food_safety:true},
+    p_notes:"DEMO ONLY: synthetic documents and fixture values checked to test the admin workflow."
+  });
+  assert.equal(verifiedDetails.error,null,"local admin can record a completed food-detail review");
+  const publishedDemo = await admin.client.rpc("moderate_provider_listing",{p_listing_id:pendingDemoListingId,p_decision:"publish",p_review_message:null});
+  assert.equal(publishedDemo.error,null,"verified demo provider and food details can pass the isolated moderation flow");
+  assert.equal(publishedDemo.data,"published","moderation returns the published state");
+
   const traveller = await signedIn("traveller");
   const demoListings = await rows(traveller.client,"listings","id,slug,is_demo").then(items=>items.filter(item=>item.slug==="demo-charlie-published-fixture"));
   assert.equal(demoListings.length,1,"local demo traveller can inspect the synthetic published listing");
@@ -61,7 +81,9 @@ async function main() {
     assert(documents.length > 0, `${name} can read their own synthetic evidence metadata`);
     assert(documents.every((row) => row.provider_id === expectedProvider), `${name} cannot read another provider's private evidence`);
   }
-  console.log("Local RLS acceptance passed: public demo isolation, planner demo fixtures, private food-review isolation and alpha/bravo account boundaries.");
+  const publicAfterPublish = await rows(anon,"listings","id,slug").then(items=>items.filter(item=>item.slug.startsWith("demo-")));
+  assert.equal(publicAfterPublish.length,0,"even a locally approved demo listing stays hidden from anonymous discovery");
+  console.log("Local RLS acceptance passed: independent food review, publication gate, local planner fixtures, public demo isolation, private review isolation and alpha/bravo account boundaries.");
 }
 
 main().catch((error) => {
