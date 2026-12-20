@@ -1,17 +1,5 @@
--- SECURITY INVOKER public RPC wrappers call these private implementations as the authenticated caller.
--- Every implementation performs its own membership or admin authorization check.
-grant execute on function private.register_provider_verification_document(uuid,text,text,text,bigint,text,text,text,date,date) to authenticated;
-grant execute on function private.review_provider_document(uuid,text,text) to authenticated;
-grant execute on function private.review_provider_verification(uuid,text,text,integer) to authenticated;
-grant execute on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) to authenticated;
-grant execute on function private.resolve_provider_compliance(uuid,text,text,text) to authenticated;
-grant execute on function private.review_provider_report(uuid,text,text,text,boolean) to authenticated;
-grant execute on function private.review_provider_appeal(uuid,text,text) to authenticated;
-grant execute on function private.submit_provider_appeal(uuid,uuid,text) to authenticated;
-grant execute on function private.create_provider_report(uuid,uuid,text,text) to authenticated;
-grant execute on function private.resolve_provider_duplicate_flag(uuid,text,text) to authenticated;
-grant execute on function private.reinstate_provider(uuid,text) to authenticated;
-
+-- Private RPC grants are applied after the canonical implementations are recreated
+-- in 20261220022000_provider_trust_rpc_source_snapshot.sql.
 create or replace function private.expire_provider_documents()
 returns integer language plpgsql security definer set search_path=''
 as $$
@@ -33,5 +21,3 @@ begin
  update public.listings l set status='hidden',published_at=null,updated_at=now() from public.providers p where p.id=l.provider_id and p.verification_status='expired' and l.status='published';
  return v_count;
 end; $$;
-revoke all on function private.expire_provider_documents() from public,anon;
-grant execute on function private.expire_provider_documents() to authenticated;

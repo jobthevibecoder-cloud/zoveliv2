@@ -1,0 +1,1 @@
+-- Historical migration marker. Safe helper grants are included in the reconstructed local baseline.

@@ -587,3 +587,34 @@ revoke all on function public.submit_provider_appeal(p_provider_id uuid, p_submi
 grant execute on function public.submit_provider_appeal(p_provider_id uuid, p_submission_id uuid, p_reason text) to authenticated;
 revoke all on function public.submit_provider_verification(p_provider_id uuid, p_representative_name text, p_representative_role text, p_operating_address text, p_operating_summary text, p_business_type text, p_registration_number text, p_website text) from public,anon;
 grant execute on function public.submit_provider_verification(p_provider_id uuid, p_representative_name text, p_representative_role text, p_operating_address text, p_operating_summary text, p_business_type text, p_registration_number text, p_website text) to authenticated;
+
+-- The public SECURITY INVOKER wrapper calls this private implementation as the authenticated caller.
+revoke all on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) from public,anon;
+grant execute on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) to authenticated;
+
+-- Grant private RPC execution only after every implementation exists.
+-- Each SECURITY DEFINER implementation performs its own authorization checks.
+revoke all on function private.register_provider_verification_document(uuid,text,text,text,bigint,text,text,text,date,date) from public,anon;
+grant execute on function private.register_provider_verification_document(uuid,text,text,text,bigint,text,text,text,date,date) to authenticated;
+revoke all on function private.review_provider_document(uuid,text,text) from public,anon;
+grant execute on function private.review_provider_document(uuid,text,text) to authenticated;
+revoke all on function private.review_provider_verification(uuid,text,text,integer) from public,anon;
+grant execute on function private.review_provider_verification(uuid,text,text,integer) to authenticated;
+revoke all on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) from public,anon;
+grant execute on function private.create_provider_inspection(uuid,text,timestamptz,text,text,text,timestamptz) to authenticated;
+revoke all on function private.resolve_provider_compliance(uuid,text,text,text) from public,anon;
+grant execute on function private.resolve_provider_compliance(uuid,text,text,text) to authenticated;
+revoke all on function private.review_provider_report(uuid,text,text,text,boolean) from public,anon;
+grant execute on function private.review_provider_report(uuid,text,text,text,boolean) to authenticated;
+revoke all on function private.review_provider_appeal(uuid,text,text) from public,anon;
+grant execute on function private.review_provider_appeal(uuid,text,text) to authenticated;
+revoke all on function private.submit_provider_appeal(uuid,uuid,text) from public,anon;
+grant execute on function private.submit_provider_appeal(uuid,uuid,text) to authenticated;
+revoke all on function private.create_provider_report(uuid,uuid,text,text) from public,anon;
+grant execute on function private.create_provider_report(uuid,uuid,text,text) to authenticated;
+revoke all on function private.resolve_provider_duplicate_flag(uuid,text,text) from public,anon;
+grant execute on function private.resolve_provider_duplicate_flag(uuid,text,text) to authenticated;
+revoke all on function private.reinstate_provider(uuid,text) from public,anon;
+grant execute on function private.reinstate_provider(uuid,text) to authenticated;
+revoke all on function private.expire_provider_documents() from public,anon;
+grant execute on function private.expire_provider_documents() to authenticated;

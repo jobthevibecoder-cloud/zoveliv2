@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+
+const url = process.env.LOCAL_SUPABASE_URL;
+const anonKey = process.env.LOCAL_SUPABASE_ANON_KEY;
+const seedSecret = process.env.DEMO_SEED_SECRET;
+if (!url || !anonKey || !seedSecret || seedSecret.length < 24) {
+  throw new Error("Set LOCAL_SUPABASE_URL, LOCAL_SUPABASE_ANON_KEY and DEMO_SEED_SECRET.");
+}
+const parsed = new URL(url);
+if (!["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) || parsed.port !== "54321") {
+  throw new Error("Safety stop: RLS tests may only run against local Supabase at localhost:54321.");
+}
+const passwordFor = (email) => createHash("sha256").update(`${seedSecret}:${email}`).digest("hex").slice(0, 32) + "Aa1!";
+
+async function signedIn(key) {
+  const email = `demo-${key}@demo.zoveli.invalid`;
+  const client = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await client.auth.signInWithPassword({ email, password: passwordFor(email) });
+  if (error || !data.user) throw new Error(`Could not sign in local demo account ${key}: ${error?.message || "missing user"}`);
+  return { client, userId: data.user.id };
+}
+
+async function rows(client, table, select) {
+  const { data, error } = await client.from(table).select(select);
+  if (error) throw new Error(`RLS query failed for ${table}: ${error.message}`);
+  return data || [];
+}
+
+async function main() {
+  const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const publicDemoListings = await rows(anon, "listings", "id,slug").then((items) => items.filter((item) => item.slug.startsWith("demo-")));
+  assert.equal(publicDemoListings.length, 0, "anonymous discovery must not expose synthetic demo listings");
+
+  const alpha = await signedIn("alpha");
+  const bravo = await signedIn("bravo");
+  for (const [name, session] of [["alpha", alpha], ["bravo", bravo]]) {
+    const profiles = await rows(session.client, "profiles", "user_id");
+    assert(profiles.length > 0, `${name} can read their own profile`);
+    assert(profiles.every((row) => row.user_id === session.userId), `${name} cannot read another account's profile`);
+
+    const applications = await rows(session.client, "provider_applications", "applicant_user_id");
+    assert(applications.length > 0, `${name} can read their own provider application`);
+    assert(applications.every((row) => row.applicant_user_id === session.userId), `${name} cannot read another provider's application`);
+
+    const documents = await rows(session.client, "provider_verification_documents", "provider_id");
+    const expectedProvider = name === "alpha"
+      ? "d3000000-0000-4000-8000-000000000001"
+      : "d3000000-0000-4000-8000-000000000002";
+    assert(documents.length > 0, `${name} can read their own synthetic evidence metadata`);
+    assert(documents.every((row) => row.provider_id === expectedProvider), `${name} cannot read another provider's private evidence`);
+  }
+  console.log("Local RLS acceptance passed: public demo isolation and alpha/bravo account boundaries.");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

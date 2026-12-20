@@ -1,0 +1,1 @@
+-- Historical migration marker. The safe final RLS helper definitions and recursion-free policies are included in 20261219093847_zoveliv2_initial_platform_schema.sql for reproducible local resets.
