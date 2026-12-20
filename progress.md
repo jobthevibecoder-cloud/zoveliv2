@@ -361,3 +361,11 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Run 91 is queued against the corrected type. The public route smoke tests have not yet run because the prior build stopped at type-checking.
 - The Supabase CLI workflow now pins v3.7.0 and uses the GitHub token; setup succeeded in run 90.
 - Production remains unchanged. No real provider has been verified or published.
+
+## Green local acceptance milestone — 20 December 2026
+
+- Run 93 completed successfully on the current food-discovery/day-planner branch.
+- Passed: pinned Supabase CLI setup, isolated local stack startup, clean database rebuild from all committed migrations, 13 pgTAP tests, local-only demo seed, expanded cross-account RLS acceptance, Next.js production build/TypeScript checks, homepage/health/demo-detail HTTP smoke tests, and local stack cleanup.
+- The smoke test confirmed that the synthetic demo listing remains absent from anonymous discovery and its public detail route renders not-found.
+- This is a green CI/local acceptance result only. A Vercel preview was not created because the free daily deployment quota had been exhausted earlier; no production deployment or production database mutation has occurred.
+- Authenticated interactive browser acceptance for the provider workspace, admin review form and traveller day planner remains outstanding. Do not merge until that is performed or explicitly accepted as a documented remaining verification item.
