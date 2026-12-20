@@ -65,6 +65,9 @@ async function main() {
   const demoListings = await rows(traveller.client,"listings","id,slug,is_demo").then(items=>items.filter(item=>item.slug==="demo-charlie-published-fixture"));
   assert.equal(demoListings.length,1,"local demo traveller can inspect the synthetic published listing");
   assert.equal(demoListings[0].is_demo,true,"the planner fixture remains explicitly marked demo");
+  const plannerChoice = await traveller.client.from("listings").select("id,provider_id,currency,price_from_minor,status,is_demo").eq("id",demoListings[0].id).eq("status","published").eq("is_demo",true).maybeSingle();
+  assert.equal(plannerChoice.error,null,"local demo traveller can query a published synthetic planner choice");
+  assert.equal(plannerChoice.data?.id,demoListings[0].id,"the synthetic planner choice is selectable by its id");
   const demoDetails = await rows(traveller.client,"food_listing_details","listing_id,menu_summary").then(items=>items.filter(item=>item.listing_id===demoListings[0].id));
   assert.equal(demoDetails.length,1,"local demo traveller can read synthetic food details for planner acceptance");
   assert.match(demoDetails[0].menu_summary,/DEMO ONLY/,"synthetic menu content is visibly marked DEMO");
