@@ -44,7 +44,7 @@ Guiding principles: trust before scale; local before generic; journey over trans
 - [~] Structured food places: name, coordinates/address, descriptions, price level, hours, categories, owner relationship, independent food-detail verification and publication states, menu information. Photos/media remain outstanding.
 - [~] Provider can create and maintain a business listing and submit structured food details; actual claim/ownership proof and real supply verification remain pending.
 - [ ] Listing ownership is separate from verification and publication state.
-- [~] Independent admin food-detail review now requires identity, location, menu, hours, price and food-safety checks with evidence notes. Field-agent assignment, onsite checklist, geotagged photo match and inspection operations remain outstanding.
+- [~] Independent admin food-detail review now requires identity, location, menu, hours, price, visit-duration and food-safety checks with evidence notes. Field-agent assignment, onsite checklist, geotagged photo match and inspection operations remain outstanding.
 - [ ] Verification outcomes remain separate from listing publication state.
 - [~] Public catalogue now requires current provider trust plus independently verified food details and excludes demo listings. Real supply is not yet present; local demo acceptance remains synthetic and isolated.
 
