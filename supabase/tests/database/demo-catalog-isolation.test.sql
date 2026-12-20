@@ -1,6 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
+grant usage on schema extensions to anon, authenticated;
 select extensions.plan(3);
 
 select extensions.ok(
@@ -13,10 +14,10 @@ select extensions.ok(
   'every public table enforces row-level security'
 );
 
-insert into public.providers(id,legal_name,public_name,country_code,status,verified_at)
+insert into public.providers(id,legal_name,public_name,country_code,status,verified_at,verification_status,verification_expires_at,verification_version,compliance_status)
 values
- ('d0000000-0000-4000-8000-000000000001','DEMO Synthetic Provider','DEMO Synthetic Provider','KE','verified',now()),
- ('d0000000-0000-4000-8000-000000000002','Regression Genuine Provider','Regression Genuine Provider','KE','verified',now());
+ ('d0000000-0000-4000-8000-000000000001','DEMO Synthetic Provider','DEMO Synthetic Provider','KE','verified',now(),'verified',now()+interval '365 days',1,'clear'),
+ ('d0000000-0000-4000-8000-000000000002','Regression Genuine Provider','Regression Genuine Provider','KE','verified',now(),'verified',now()+interval '365 days',1,'clear');
 
 insert into public.listings(id,provider_id,slug,title,country_code,currency,status,is_demo,published_at)
 values
