@@ -49,10 +49,10 @@ Guiding principles: trust before scale; local before generic; journey over trans
 - [~] Public catalogue now requires current provider trust plus independently verified food details and excludes demo listings. Real supply is not yet present; local demo acceptance remains synthetic and isolated.
 
 ### 3. Discovery and editorial guidebook
-- [~] Search by text, city, category and price level is implemented. Proximity, rating, availability and curated collections remain outstanding.
+- [~] Search by text, city, category, price level and opt-in approximate nearby sorting (straight-line distance) is implemented. Admin-managed curated collections accept only currently eligible listings. Ratings and real availability remain dependent on genuine reviews and booking/capacity data.
 - [~] Public discovery enforces publication, non-demo, current provider trust and fresh independent food-detail verification server-side.
-- [ ] Editorial collections explain why a place is worth visiting and provide useful local context.
-- [ ] Map supports orientation and does not replace editorial discovery.
+- [~] Admin-managed collections support a title, description and verified-place curation. Richer editorial context and media remain outstanding.
+- [~] Day plans open an external Google Maps route using the start location and ordered stops. Embedded map orientation and road-time estimates remain outstanding.
 - [ ] Ranking/recommendation behavior is explainable and diagnosable.
 - [ ] AI may assist planning/recommendations but is not source of truth for inventory, pricing, availability or payments.
 
