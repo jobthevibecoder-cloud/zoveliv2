@@ -379,3 +379,10 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Planner budget labels now correctly describe published starting prices as estimates rather than guaranteed final menu totals.
 - The previous full local acceptance run passed all migrations, 13 pgTAP tests, demo RLS acceptance, production build and HTTP smoke tests before these additional proximity/collection changes. A fresh CI run is required for the new collection migration, tests and UI.
 - Production remains unchanged. No real provider or food collection has been created or published; real eligible supply is still required.
+
+## Curated collection permissions regression — 20 December 2026
+
+- The full schema reset passed with the new collection tables and RPCs. The new pgTAP suite correctly caught inherited/default table write privileges on food_collections and food_collection_items for anon.
+- Explicitly revoked all PUBLIC and anon privileges before granting SELECT to anon/authenticated and INSERT/UPDATE/DELETE only to authenticated; RLS still limits writes to administrators.
+- The collection privilege tests must be rerun on the latest migration before considering the collection feature accepted. The application build and smoke tests were skipped because pgTAP stopped the previous run.
+- No production data or privileges were changed; this fix is only in the local migration branch.
