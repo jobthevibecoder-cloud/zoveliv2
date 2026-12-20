@@ -369,3 +369,13 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - The smoke test confirmed that the synthetic demo listing remains absent from anonymous discovery and its public detail route renders not-found.
 - This is a green CI/local acceptance result only. A Vercel preview was not created because the free daily deployment quota had been exhausted earlier; no production deployment or production database mutation has occurred.
 - Authenticated interactive browser acceptance for the provider workspace, admin review form and traveller day planner remains outstanding. Do not merge until that is performed or explicitly accepted as a documented remaining verification item.
+
+## Nearby discovery and curated editorial collections — 20 December 2026
+
+- Added an opt-in Near me control. The browser requests location only after a user click, rounds coordinates to three decimal places, uses them only in the current search URL, and sorts currently eligible food places by straight-line distance. The UI explicitly distinguishes straight-line distance from road travel time.
+- Added admin-managed food collections with title, URL slug, description, display order and draft/published/archived state. Administrators can add/remove only currently eligible real food listings. The database refuses to publish an empty collection.
+- Added public collection pages and a homepage collection section. Public collection items are filtered through the same current provider and independent food-verification eligibility predicate; demo and expired/unverified listings cannot appear.
+- Added collection RLS, admin-checked RPCs and pgTAP privilege tests. Added an admin operations link to the collection workspace.
+- Planner budget labels now correctly describe published starting prices as estimates rather than guaranteed final menu totals.
+- The previous full local acceptance run passed all migrations, 13 pgTAP tests, demo RLS acceptance, production build and HTTP smoke tests before these additional proximity/collection changes. A fresh CI run is required for the new collection migration, tests and UI.
+- Production remains unchanged. No real provider or food collection has been created or published; real eligible supply is still required.
