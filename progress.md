@@ -400,3 +400,12 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - The build still rejected /admin/food-collections even with connection(), because Cache Components requires a blocking route or a Suspense boundary for request-time session/database access.
 - Set export const instant = false on the authenticated admin collection page and the public collection detail page, matching Next.js 16's documented blocking-route option. Kept connection() for explicit request-time behavior.
 - A fresh build and route smoke run is required for the latest route configuration.
+
+## Latest collection + nearby discovery acceptance — 20 December 2026
+
+- GitHub Actions run 50593266014 completed successfully for commit b3c6685c08f9ccfd393aa32ce3e86bc686a89a87.
+- Passed Supabase CLI setup (pinned v3.7.0), isolated local stack startup, clean rebuild of all migrations, all pgTAP database tests including food verification and collection permissions, local demo seed, cross-account RLS acceptance, Next.js production build/TypeScript checks, public homepage/health/demo-detail route smoke tests and full stack cleanup.
+- The authenticated food-collection admin route and public collection detail route now opt into blocking request-time rendering with instant=false and connection().
+- No current authenticated browser automation has exercised the collection editor, provider form or traveller planner interactions. CI verifies the schema/RPC/RLS and public route rendering, not every interactive form.
+- Vercel preview/production deployment has not been made for this exact latest code commit. Earlier preview deployment(s) do not prove the latest source. Production database and real provider records remain untouched.
+- PR #14 remains draft pending interactive preview acceptance, final review and explicit merge decision.
