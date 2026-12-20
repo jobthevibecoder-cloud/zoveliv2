@@ -54,7 +54,7 @@ async function ensureUsers() {
   const { data, error } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (error) throw error;
   const existing = new Map((data.users || []).map((u) => [u.email, u]));
-  for (const [key, id] of Object.entries(ids)) {
+  for (const key of accountKeys) {
     const email = emailFor(key);
     let user = existing.get(email);
     if (!user) {
@@ -66,6 +66,10 @@ async function ensureUsers() {
       });
       if (created.error) throw created.error;
       user = created.data.user;
+    } else {
+      const updated = await supabase.auth.admin.updateUserById(user.id, { password: passwordFor(email) });
+      if (updated.error) throw updated.error;
+      user = updated.data.user;
     }
     if (!user?.id) throw new Error(`Could not resolve local demo Auth user ${email}`);
     users[key] = { id: user.id, email };
