@@ -52,6 +52,13 @@ async function main() {
   const publishedDemo = await admin.client.rpc("moderate_provider_listing",{p_listing_id:pendingDemoListingId,p_decision:"publish",p_review_message:null});
   assert.equal(publishedDemo.error,null,"verified demo provider and food details can pass the isolated moderation flow");
   assert.equal(publishedDemo.data,"published","moderation returns the published state");
+  const changedListing = await admin.client.from("listings").update({price_from_minor:26000}).eq("id",pendingDemoListingId).select("status").single();
+  assert.equal(changedListing.error,null,"admin listing edits can be saved");
+  assert.equal(changedListing.data.status,"pending_review","changing a published listing's price returns it to review");
+  const invalidatedReview = await rows(admin.client,"food_listing_verifications","listing_id").then(items=>items.filter(item=>item.listing_id===pendingDemoListingId));
+  assert.equal(invalidatedReview.length,0,"changing a verified listing invalidates its food review");
+  const resetConfirmation = await admin.client.from("food_listing_details").select("last_confirmed_at").eq("listing_id",pendingDemoListingId).single();
+  assert.equal(resetConfirmation.data?.last_confirmed_at,null,"listing edits clear the independent confirmation timestamp");
 
   const traveller = await signedIn("traveller");
   const demoListings = await rows(traveller.client,"listings","id,slug,is_demo").then(items=>items.filter(item=>item.slug==="demo-charlie-published-fixture"));
