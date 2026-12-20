@@ -325,3 +325,11 @@ Last updated: 20 December 2026. Read this file at the start of every ZOVELI task
 - Added business-plan checklist updates to distinguish implemented foundations from unfinished launch requirements.
 - Latest code is on draft PR #14, head commit  e93f292a51742672b7056615631a139a57f3f685. The last observed CI run was still the earlier run on 8ef5df2ec8f6cbf4f78ff5967855ce2964ed8459, which failed only at the Next build parser error after migrations, pgTAP, demo seed and cross-account RLS had passed. The parser issue was corrected, but no fresh workflow run has been returned for the latest head; Vercel preview is blocked by the free daily deployment limit.
 - Do not merge, deploy or mark the PR ready until a current CI run passes, local browser acceptance is performed and the new migrations/RLS tests are verified. Production remains unchanged.
+
+## Public discovery RLS correction — 20 December 2026
+
+- Fresh GitHub Actions run 50590538624 successfully started local Supabase and applied every committed migration, including the food verification and invalidation triggers.
+- The database regression stage then caught an anonymous SELECT permission issue: the public food-details policy directly joined the private providers table. This was not a data leak, but it prevented anonymous catalogue reads and failed the regression suite.
+- Corrected with private.food_listing_publicly_eligible(uuid), a restricted security-definer predicate that returns only a boolean eligibility result. The public RLS policy now calls this helper; anonymous users still receive no direct SELECT privilege on providers or food verification records.
+- Added pgTAP assertions for the restricted helper and absence of anonymous provider-table access. A fresh CI run is required to confirm all database tests, demo seed/RLS acceptance and application build pass.
+- Production remains unchanged; no production data or verification state was written.
