@@ -17,7 +17,7 @@ returns integer language plpgsql security definer set search_path=''
 as $$
 declare v_count integer;
 begin
- if not private.is_admin() then raise exception 'Administrator access required.' using errcode='42501'; end if;
+ if (select auth.uid()) is not null and not private.is_admin() then raise exception 'Administrator access required.' using errcode='42501'; end if;
  insert into public.provider_compliance_events(provider_id,document_id,event_type,severity,summary,due_at)
  select d.provider_id,d.id,case when d.expires_on<current_date then 'document_expired' else 'document_expiring' end,
  case when d.expires_on<current_date then 'high' else 'medium' end,
