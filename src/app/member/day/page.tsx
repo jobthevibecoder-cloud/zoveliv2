@@ -25,7 +25,7 @@ async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
  const demo=Boolean(user.email?.endsWith("@demo.zoveli.invalid")&&/localhost|127\.0\.0\.1/.test(process.env.NEXT_PUBLIC_SUPABASE_URL||""));
  const [{data:items,error:itemError},{data:places,error:placeError}]=await Promise.all([
   supabase.from("itinerary_items").select("id,listing_id,position,duration_minutes,planned_cost_minor,booking_required,stop_status").eq("itinerary_id",dayId).order("position"),
-  supabase.from("listings").select("id,title,city,currency,price_from_minor,food_details:food_listing_details(listing_id)").eq("status","published").eq("is_demo",demo).not("food_details.listing_id","is",null).order("title").limit(100)
+  supabase.from("listings").select("id,title,city,currency,price_from_minor,food_details:food_listing_details!inner(listing_id)").eq("status","published").eq("is_demo",demo).not("food_details.listing_id","is",null).order("title").limit(100)
  ]);
  if(itemError||placeError)throw new Error("Could not load your day plan.");
  const ids=(items||[]).map(x=>x.listing_id);
