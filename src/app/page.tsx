@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { savePlace } from "./actions";
 
-type Listing = { id: string; title: string; description: string | null; city: string | null; country_code: string; currency: string; price_from_minor: number | null; vertical: string };
+type Listing = { id: string; provider_id:string; title: string; description: string | null; city: string | null; country_code: string; currency: string; price_from_minor: number | null; vertical: string };
 function money(value: number | null, currency: string) {
   if (value === null) return "Ask for details";
   return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(value / 100);
@@ -16,13 +16,16 @@ async function DiscoverySection() {
   await connection();
   const supabase = await createClient();
   const { data: listings, error } = await supabase.from("listings")
-    .select("id,title,description,city,country_code,currency,price_from_minor,vertical")
+    .select("id,provider_id,title,description,city,country_code,currency,price_from_minor,vertical")
     .eq("status", "published").eq("is_demo", false).order("published_at", { ascending: false }).limit(12);
   const { data: { user } } = await supabase.auth.getUser();
+  const providerIds=[...new Set((listings||[]).map((item:Listing)=>item.provider_id))];
+  const {data:trustRows}=providerIds.length?await supabase.from("provider_trust_public").select("provider_id,badge_status,verified_at,verified_until,last_inspected_at").in("provider_id",providerIds):{data:[] as {provider_id:string;badge_status:string;verified_at:string;verified_until:string|null}[]};
+  const trusted=new Set((trustRows||[]).filter(t=>!t.verified_until||new Date(t.verified_until)>new Date()).map(t=>t.provider_id));
   return <section id="discover" className="section section-discover">
     <div className="section-heading"><div><p className="eyebrow">Start with something delicious</p><h2>Discover local food.</h2><p className="muted">A growing collection of independent places, beginning in East Africa.</p></div><span className="count-pill">{listings?.length ?? 0} places live</span></div>
     {error ? <div className="empty-state"><span className="empty-icon">◌</span><h3>Places are taking a moment.</h3><p>We could not load the catalogue. Please refresh and try again.</p></div>
-    : listings?.length ? <div className="listing-grid">{(listings as Listing[]).map(item => <article className="listing-card" key={item.id}><div className="listing-visual"><span className="listing-category">{item.vertical}</span><span className="listing-illustration">✳</span><span className="listing-location">{[item.city, item.country_code].filter(Boolean).join(", ")}</span></div><div className="listing-content"><h3>{item.title}</h3><p>{item.description || "A local place worth discovering."}</p><div className="listing-meta"><b>{money(item.price_from_minor, item.currency)}</b>{user ? <form action={savePlace}><input type="hidden" name="listingId" value={item.id}/><button className="save-button">♡ Save</button></form> : <Link href="/sign-in" className="save-button">♡ Save</Link>}</div></div></article>)}</div>
+    : listings?.length ? <div className="listing-grid">{(listings as Listing[]).map(item => <article className="listing-card" key={item.id}><div className="listing-visual"><span className="listing-category">{item.vertical}</span><span className="listing-illustration">✳</span><span className="listing-location">{[item.city, item.country_code].filter(Boolean).join(", ")}</span></div><div className="listing-content"><h3>{item.title}</h3><p>{item.description || "A local place worth discovering."}</p>{trusted.has(item.provider_id)?<Link className="trust-public-badge" href={"/business-trust/"+item.provider_id}>✓ Verified business · Trust profile</Link>:<span className="trust-unverified-label">Business details are not yet verified</span>}<div className="listing-meta"><b>{money(item.price_from_minor, item.currency)}</b>{user ? <form action={savePlace}><input type="hidden" name="listingId" value={item.id}/><button className="save-button">♡ Save</button></form> : <Link href="/sign-in" className="save-button">♡ Save</Link>}</div><Link href={"/report-provider?providerId="+item.provider_id+"&listingId="+item.id} className="text-button listing-report-link">Report this business</Link></div></article>)}</div>
     : <div className="empty-state"><span className="empty-icon">✳</span><h3>The first places are being welcomed.</h3><p>Our catalogue is empty right now. Verified provider listings will appear here as they are approved. We do not invent businesses or reviews to fill the page.</p><Link href="/for-providers" className="text-button">Are you a local provider? Start here →</Link></div>}
   </section>;
 }

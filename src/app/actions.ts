@@ -235,3 +235,141 @@ export async function moderateProviderListingAction(
  revalidatePath("/admin/listings");revalidatePath("/provider");revalidatePath("/");
  return {status:"success",message:"Listing "+label+"."};
 }
+
+
+export type ProviderTrustActionState={status:"idle"|"success"|"error";message:string};
+const trustError=(message:string):ProviderTrustActionState=>({status:"error",message});
+const trustSuccess=(message:string):ProviderTrustActionState=>({status:"success",message});
+
+export async function submitProviderVerificationAction(
+ _previousState:ProviderTrustActionState,formData:FormData
+):Promise<ProviderTrustActionState>{
+ const providerId=String(formData.get("providerId")||"");
+ const representativeName=clean(formData.get("representativeName"),160);
+ const representativeRole=clean(formData.get("representativeRole"),100);
+ const businessType=String(formData.get("businessType")||"sole_proprietor");
+ const operatingAddress=clean(formData.get("operatingAddress"),500);
+ const operatingSummary=clean(formData.get("operatingSummary"),2000);
+ const registrationNumber=clean(formData.get("registrationNumber"),100)||null;
+ const website=clean(formData.get("website"),300)||null;
+ const evidenceInputs=[
+  {key:"identityDocument",type:"identity"},{key:"businessDocument",type:"business_registration"},
+  {key:"operatingPermit",type:"operating_permit"},{key:"foodSafetyPermit",type:"food_safety_permit"},
+  {key:"proofOfAddress",type:"proof_of_address"},{key:"authorizationLetter",type:"authorization_letter"}
+ ];
+ const evidence=evidenceInputs.map(item=>({type:item.type,file:formData.get(item.key)}))
+  .filter(item=>item.file instanceof File&&(item.file as File).size>0) as {type:string;file:File}[];
+ const issuer=clean(formData.get("issuer"),160)||null;
+ const referenceLast4=clean(formData.get("referenceLast4"),4)||null;
+ const issuedOn=String(formData.get("issuedOn")||"")||null;
+ const expiresOn=String(formData.get("expiresOn")||"")||null;
+ if(!validUuid(providerId))return trustError("Invalid provider workspace. Refresh and retry.");
+ if(representativeName.length<3||representativeRole.length<2||operatingAddress.length<5||operatingSummary.length<20)return trustError("Complete the representative, role, business address and business summary.");
+ if(evidence.length===0)return trustError("Upload at least one identity, business, permit or address document.");
+ if(evidence.length>6)return trustError("Upload no more than six documents at once.");
+ for(const item of evidence){
+  if(item.file.size>10*1024*1024)return trustError("Each evidence file must be 10 MB or smaller.");
+  if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(item.file.type))return trustError("Upload PDF, JPG, PNG or WEBP documents only.");
+ }
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return trustError("Your session expired. Sign in again.");
+ if(!await hasProviderManagementAccess(supabase,providerId,user.id))return trustError("Only the provider owner or manager can submit verification.");
+ const uploadedPaths:string[]=[];
+ for(const item of evidence){
+  const file=item.file;const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=providerId+"/"+user.id+"/"+randomUUID()+"."+ext;
+  const {error:uploadError}=await supabase.storage.from("provider-verification").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){if(uploadedPaths.length)await supabase.storage.from("provider-verification").remove(uploadedPaths);return trustError("Evidence upload failed. Check the file and try again.");}
+  uploadedPaths.push(path);
+  const {error:registerError}=await supabase.rpc("register_provider_verification_document",{
+   p_provider_id:providerId,p_storage_path:path,p_filename:file.name,p_mime_type:file.type,p_size:file.size,
+   p_document_type:item.type,p_issuer:issuer,p_reference_last4:referenceLast4,p_issued_on:issuedOn,p_expires_on:expiresOn
+  });
+  if(registerError){await supabase.storage.from("provider-verification").remove(uploadedPaths);return trustError("The uploaded files could not be registered. Please retry.");}
+ }
+ const {error:submitError}=await supabase.rpc("submit_provider_verification",{
+  p_provider_id:providerId,p_representative_name:representativeName,p_representative_role:representativeRole,
+  p_operating_address:operatingAddress,p_operating_summary:operatingSummary,p_business_type:businessType,
+  p_registration_number:registrationNumber,p_website:website
+ });
+ if(submitError)return trustError(submitError.code==="23514"?"Upload your required evidence before submitting.":"Your evidence is saved, but the verification submission failed. Please refresh and retry.");
+ revalidatePath("/provider");revalidatePath("/admin/trust");
+ return trustSuccess("Verification submitted. Your evidence is stored privately and is now awaiting review.");
+}
+
+export async function manageProviderTrustAction(
+ _previousState:ProviderTrustActionState,formData:FormData
+):Promise<ProviderTrustActionState>{
+ const action=String(formData.get("action")||"");
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return trustError("Your session expired. Sign in again.");
+ const {data:role,error:roleError}=await supabase.from("user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle();
+ if(roleError||!role)return trustError("Administrator access is required.");
+ const id=String(formData.get("id")||"");
+ let result:{error:{code?:string;message:string}|null}={error:null};
+ if(action==="review_document"){
+  if(!validUuid(id))return trustError("Invalid document reference.");
+  result=await supabase.rpc("review_provider_document",{p_document_id:id,p_decision:String(formData.get("decision")||""),p_message:clean(formData.get("message"),1000)||null});
+ }else if(action==="review_verification"){
+  if(!validUuid(id))return trustError("Invalid submission reference.");
+  result=await supabase.rpc("review_provider_verification",{p_submission_id:id,p_decision:String(formData.get("decision")||""),p_message:clean(formData.get("message"),1000)||null,p_valid_days:Number(formData.get("validDays")||365)});
+ }else if(action==="create_inspection"){
+  if(!validUuid(String(formData.get("providerId")||"")))return trustError("Invalid provider reference.");
+  result=await supabase.rpc("create_provider_inspection",{p_provider_id:String(formData.get("providerId")),p_type:String(formData.get("inspectionType")||"remote"),p_scheduled_at:String(formData.get("scheduledAt")||"")||null,p_findings:clean(formData.get("findings"),2000)||null,p_status:String(formData.get("inspectionStatus")||"scheduled"),p_corrective_actions:clean(formData.get("correctiveActions"),2000)||null,p_next_review_at:String(formData.get("nextReviewAt")||"")||null});
+ }else if(action==="resolve_compliance"){
+  if(!validUuid(id))return trustError("Invalid compliance event.");
+  result=await supabase.rpc("resolve_provider_compliance",{p_event_id:id,p_status:String(formData.get("status")||"resolved"),p_note:clean(formData.get("message"),2000)||null,p_restriction:String(formData.get("restriction")||"")||null});
+ }else if(action==="review_report"){
+  if(!validUuid(id))return trustError("Invalid report reference.");
+  result=await supabase.rpc("review_provider_report",{p_report_id:id,p_status:String(formData.get("status")||"investigating"),p_severity:String(formData.get("severity")||"medium"),p_admin_notes:clean(formData.get("message"),3000)||null,p_create_compliance_event:formData.get("createComplianceEvent")==="on"});
+ }else if(action==="review_appeal"){
+  if(!validUuid(id))return trustError("Invalid appeal reference.");
+  result=await supabase.rpc("review_provider_appeal",{p_appeal_id:id,p_decision:String(formData.get("decision")||""),p_response:clean(formData.get("message"),3000)});
+ }else if(action==="resolve_duplicate"){
+  if(!validUuid(id))return trustError("Invalid duplicate flag.");
+  result=await supabase.rpc("resolve_provider_duplicate_flag",{p_flag_id:id,p_status:String(formData.get("decision")||""),p_note:clean(formData.get("message"),1000)||null});
+ }else if(action==="reinstate_provider"){
+  const providerId=String(formData.get("providerId")||"");
+  if(!validUuid(providerId))return trustError("Invalid provider reference.");
+  result=await supabase.rpc("reinstate_provider",{p_provider_id:providerId,p_note:clean(formData.get("message"),1000)||null});
+ }else if(action==="compliance_sweep"){
+  const sweep=await supabase.rpc("run_provider_compliance_sweep");
+  if(sweep.error)return trustError("The compliance sweep failed. Please retry.");
+  revalidatePath("/admin/trust");return trustSuccess("Compliance sweep completed. "+String(sweep.data??0)+" new expiry events recorded.");
+ }else return trustError("Unknown trust action.");
+ if(result.error){
+  if(result.error.code==="42501")return trustError("Administrator permission is required.");
+  if(result.error.code==="23514"||result.error.code==="22023")return trustError(result.error.message||"The requested decision is not valid.");
+  return trustError("The trust decision could not be saved. Refresh and retry.");
+ }
+ revalidatePath("/admin/trust");revalidatePath("/provider");revalidatePath("/");revalidatePath("/admin/listings");
+ return trustSuccess("Trust record updated successfully.");
+}
+
+export async function submitProviderAppealAction(
+ _previousState:ProviderTrustActionState,formData:FormData
+):Promise<ProviderTrustActionState>{
+ const providerId=String(formData.get("providerId")||"");const submissionId=String(formData.get("submissionId")||"");
+ const reason=clean(formData.get("reason"),3000);
+ if(!validUuid(providerId)||!validUuid(submissionId)||reason.length<20)return trustError("Add a clear appeal explanation of at least 20 characters.");
+ const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return trustError("Your session expired. Sign in again.");
+ const {error}=await supabase.rpc("submit_provider_appeal",{p_provider_id:providerId,p_submission_id:submissionId,p_reason:reason});
+ if(error)return trustError(error.message||"Appeal could not be submitted.");
+ revalidatePath("/provider");revalidatePath("/admin/trust");return trustSuccess("Appeal submitted for independent review.");
+}
+
+export async function submitProviderReportAction(
+ _previousState:ProviderTrustActionState,formData:FormData
+):Promise<ProviderTrustActionState>{
+ const providerId=String(formData.get("providerId")||"");const listingId=String(formData.get("listingId")||"")||null;
+ const category=String(formData.get("category")||"other");const description=clean(formData.get("description"),3000);
+ if(!validUuid(providerId)||(listingId&&!validUuid(listingId))||description.length<15)return trustError("Choose a valid provider and describe the issue in at least 15 characters.");
+ const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return trustError("Sign in to submit a report.");
+ const {error}=await supabase.rpc("create_provider_report",{p_provider_id:providerId,p_listing_id:listingId,p_category:category,p_description:description});
+ if(error)return trustError("Your report could not be submitted. Please check the details and retry.");
+ revalidatePath("/admin/trust");return trustSuccess("Thank you. Your report has been sent to the ZOVELI trust team.");
+}

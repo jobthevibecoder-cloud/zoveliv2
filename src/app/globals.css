@@ -22,3 +22,36 @@
 .listing-moderation-form{border-top:1px solid var(--line);padding-top:18px;max-width:620px}
 .listing-review-history{align-items:flex-start}
 .listing-review-history>div{gap:4px}
+
+.trust-provider-panel{margin-top:25px;padding:20px;background:#f1eee6;border:1px solid var(--line)}
+.trust-provider-panel h3{font-family:Georgia,serif;font-size:25px;font-weight:500;margin:0 0 12px}
+.trust-form{max-width:680px;margin-top:16px}
+.trust-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.trust-upload-grid input[type=file]{font-size:11px;padding:9px;min-height:46px}
+.trust-admin-page .member-section{scroll-margin-top:95px}
+.trust-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:25px 0}
+.trust-metrics>div{background:#f1eee6;border:1px solid var(--line);padding:17px;display:flex;flex-direction:column;gap:3px}
+.trust-metrics b{font-family:Georgia,serif;font-size:30px;font-weight:500}
+.trust-metrics span{font-size:11px;color:var(--muted)}
+.trust-review-card{background:#fbf9f3;border:1px solid var(--line);padding:21px;margin:12px 0}
+.trust-review-card h3{font-family:Georgia,serif;font-size:25px;font-weight:500;margin:0}
+.trust-review-card p{font-size:13px}
+.trust-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px;margin:18px 0}
+.trust-facts p{margin:4px 0}
+.trust-documents{display:flex;flex-direction:column;gap:10px;margin:20px 0}
+.trust-document{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(220px,.9fr);gap:15px;align-items:center;border:1px solid var(--line);padding:14px;background:#f6f3ec}
+.trust-document>div{display:flex;flex-direction:column}
+.trust-document b{font-size:12px;text-transform:capitalize}
+.trust-document small{font-size:10px;color:var(--muted)}
+.trust-document .form-stack{margin:0}
+.trust-provider-inspection{border-top:1px solid var(--line);padding:12px 0}
+.trust-provider-inspection summary{cursor:pointer;font-weight:700;font-size:13px}
+.trust-sweep{border:1px solid var(--line);padding:17px;margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.trust-admin-form{max-width:640px;margin-top:14px}
+.check-line{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}
+.check-line input{width:auto!important;min-height:auto!important}
+.trust-public-badge{display:inline-flex;align-items:center;gap:5px;margin-top:11px;padding:5px 9px;border-radius:20px;background:#edf5ec;color:#315d36;font-size:10px;font-weight:800}
+.trust-unverified-label{display:block;margin-top:11px;color:var(--muted);font-size:10px}
+.listing-report-link{display:inline-block;margin-top:12px;font-size:11px}
+@media(max-width:850px){.trust-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.trust-document{grid-template-columns:1fr}.trust-facts{grid-template-columns:1fr}}
+@media(max-width:600px){.trust-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trust-upload-grid{grid-template-columns:1fr}.trust-sweep{align-items:flex-start;flex-direction:column}}
