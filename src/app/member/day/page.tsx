@@ -3,7 +3,7 @@ import {Suspense} from "react";
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {addItineraryStopAction,createDay,moveItineraryStopAction,removeItineraryStopAction,updateDayPlanningAction} from "@/app/actions";
+import {addItineraryStopAction,moveItineraryStopAction,removeItineraryStopAction,updateDayPlanningAction} from "@/app/actions";
 type Hours=Record<string,{open:string;close:string}[]|{closed:true}>;
 const dayNames=["sun","mon","tue","wed","thu","fri","sat"];
 const money=(n:number|null,c:string)=>n===null?"Price not supplied":new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:0}).format(n/100);
