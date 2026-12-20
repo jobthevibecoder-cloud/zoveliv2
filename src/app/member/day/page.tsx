@@ -3,7 +3,7 @@ import {Suspense} from "react";
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {addItineraryStopAction,moveItineraryStopAction,removeItineraryStopAction,updateDayPlanningAction} from "@/app/actions";
+import {addItineraryStopAction,createDay,moveItineraryStopAction,removeItineraryStopAction,updateDayPlanningAction} from "@/app/actions";
 type Hours=Record<string,{open:string;close:string}[]|{closed:true}>;
 const dayNames=["sun","mon","tue","wed","thu","fri","sat"];
 const money=(n:number|null,c:string)=>n===null?"Price not supplied":new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:0}).format(n/100);
@@ -12,8 +12,14 @@ const duration=(n:number)=>Math.floor(n/60)+"h "+n%60+"m";
 function openDuring(hours:Hours|undefined,key:string,start:number,end:number):boolean|null{if(!hours?.[key])return null;const v=hours[key];if("closed" in v)return false;return v.some(x=>start>=Number(x.open.slice(0,2))*60+Number(x.open.slice(3,5))&&end<=Number(x.close.slice(0,2))*60+Number(x.close.slice(3,5)));}
 export default function DayPlannerPage({searchParams}:{searchParams:Promise<{dayId?:string}>}){return <Suspense fallback={<main className="member-page"><p>Loading your planner…</p></main>}><Planner searchParams={searchParams}/></Suspense>}
 async function Planner({searchParams}:{searchParams:Promise<{dayId?:string}>}){
- await connection();const {dayId}=await searchParams;if(!dayId||!/^[0-9a-f-]{36}$/i.test(dayId))notFound();
- const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next="+encodeURIComponent("/member/day?dayId="+dayId));
+ await connection();const {dayId}=await searchParams;
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fmember%2Fday");
+ if(!dayId){
+  const {data:days,error:daysError}=await supabase.from("itineraries").select("id,title,service_date,status").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30);
+  if(daysError)throw new Error("Could not load your days.");
+  return <main className="member-page"><p><Link href="/member" className="text-button">← My ZOVELI</Link></p><div className="member-heading"><div><p className="eyebrow">Your journey starts here</p><h1>Choose a day to plan.</h1><p className="muted">Add real food places, set your time and budget, then arrange the stops in your preferred order.</p></div></div><section className="member-section"><h2>Your days</h2>{days?.length?<div className="simple-list">{days.map(day=><div className="simple-list-row" key={day.id}><div><b>{day.title}</b><small>{day.service_date||"Date not selected"} · {day.status}</small><Link className="text-button" href={"/member/day?dayId="+day.id}>Open planner →</Link></div></div>)}</div>:<div className="mini-empty">Create your first day from My days, then return here to plan it.</div>}<p><Link className="button button-outline" href="/member">Create or edit a day</Link></p></section></main>;
+ }
+ if(!/^[0-9a-f-]{36}$/i.test(dayId))notFound();
  const {data:day,error}=await supabase.from("itineraries").select("id,title,service_date,currency,start_location,start_time,available_minutes,budget_minor,travel_buffer_minutes,travel_mode,walking_tolerance,interests").eq("id",dayId).eq("user_id",user.id).maybeSingle();
  if(error||!day)notFound();
  const demo=Boolean(user.email?.endsWith("@demo.zoveli.invalid")&&/localhost|127\.0\.0\.1/.test(process.env.NEXT_PUBLIC_SUPABASE_URL||""));
