@@ -32,7 +32,7 @@ async function MemberContent(){
    <button className="button button-primary">Create a day</button>
   </form>
   {days?.length?<div className="simple-list">{(days as DayItem[]).map((day)=><div key={day.id}>
-   <div className="simple-list-row"><span className="row-icon">☼</span><div><b>{day.title}</b><small>{day.service_date||"Date not chosen"} · {day.status}</small></div></div>
+   <div className="simple-list-row"><span className="row-icon">☼</span><div><b>{day.title}</b><small>{day.service_date||"Date not chosen"} · {day.status}</small><Link className="text-button" href={"/member/day?dayId="+day.id}>Open day planner →</Link></div></div>
    <details className="day-editor"><summary>Edit day details</summary>
     <form action={updateDay} className="form-stack compact">
      <input type="hidden" name="itineraryId" value={day.id}/>

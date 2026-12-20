@@ -11,7 +11,8 @@ import { ProviderAppealForm } from "@/components/provider-appeal-form";
 export const metadata:Metadata={title:"Provider workspace"};
 type Provider={id:string;legal_name:string;public_name:string;country_code:string;region:string|null;city:string|null;contact_email:string|null;contact_phone:string|null;status:string;verified_at:string|null;verification_status:string;verification_message:string|null;verification_expires_at:string|null};
 type Membership={provider_id:string;membership_role:string};
-type Listing={id:string;provider_id:string;slug:string;title:string;description:string|null;region:string|null;city:string|null;address:string|null;currency:string;price_from_minor:number|null;status:string;review_message:string|null;reviewed_at:string|null;created_at:string};
+type FoodDetails={listing_id:string;category:string;tags:string[];dietary_tags:string[];menu_summary:string|null;opening_hours:Record<string,{open:string;close:string}[]|{closed:true}>;average_visit_minutes:number;latitude:number|null;longitude:number|null;price_level:number|null;booking_required:boolean};
+type Listing={id:string;provider_id:string;slug:string;title:string;description:string|null;region:string|null;city:string|null;address:string|null;currency:string;price_from_minor:number|null;status:string;review_message:string|null;reviewed_at:string|null;created_at:string;foodDetails?:FoodDetails|null};
 const providerStatus:Record<string,string>={draft:"Workspace setup",pending_review:"Verification review",verified:"Verified provider",suspended:"Suspended",rejected:"Not approved"};
 const listingStatus:Record<string,string>={draft:"Draft",pending_review:"Awaiting listing review",needs_changes:"Changes requested",rejected:"Not approved",published:"Published",hidden:"Hidden",archived:"Archived"};
 export default function ProviderWorkspacePage(){return <Suspense fallback={<main className="member-page"><p className="muted">Loading provider workspace…</p></main>}><ProviderWorkspaceContent/></Suspense>}
@@ -35,7 +36,11 @@ async function ProviderWorkspaceContent(){
  ]);
  if(providerError||listingError||submissionError)throw new Error("Could not load provider workspace data.");
  const allProviders=(providers||[]) as Provider[];
- const allListings=(listings||[]) as Listing[];
+ const baseListings=(listings||[]) as Listing[];
+ const {data:foodDetails,error:foodDetailsError}=baseListings.length?await supabase.from("food_listing_details").select("listing_id,category,tags,dietary_tags,menu_summary,opening_hours,average_visit_minutes,latitude,longitude,price_level,booking_required").in("listing_id",baseListings.map(item=>item.id)):{data:[],error:null};
+ if(foodDetailsError)throw new Error("Could not load food listing details.");
+ const detailsByListing=new Map(((foodDetails||[]) as FoodDetails[]).map(item=>[item.listing_id,item]));
+ const allListings=baseListings.map(item=>({...item,foodDetails:detailsByListing.get(item.id)||null}));
  const allSubmissions=(submissions||[]) as {id:string;provider_id:string;status:string;review_message:string|null;created_at:string}[];
  const roleByProvider=new Map((memberships as Membership[]).map(m=>[m.provider_id,m.membership_role]));
  return <main className="member-page">

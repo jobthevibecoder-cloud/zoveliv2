@@ -192,6 +192,20 @@ async function main() {
     currency: "KES", price_from_minor: 25000, is_demo: true,
   }));
   await upsert("listings", listings);
+  await upsert("food_listing_details", listings.map((listing,index)=>({
+    listing_id:listing.id,
+    category:["street_food","restaurant","cafe","bakery","market","food_experience","local_specialty"][index%7],
+    tags:["DEMO only","synthetic fixture"],
+    dietary_tags:index===2?["DEMO vegetarian option"]:[],
+    menu_summary:"DEMO ONLY — synthetic menu for local day-planner acceptance.",
+    opening_hours:{mon:[{open:"08:00",close:"18:00"}],tue:[{open:"08:00",close:"18:00"}],wed:[{open:"08:00",close:"18:00"}],thu:[{open:"08:00",close:"18:00"}],fri:[{open:"08:00",close:"18:00"}],sat:[{open:"09:00",close:"16:00"}],sun:{closed:true}},
+    average_visit_minutes:60+(index%3)*15,
+    latitude:-1.286389+index*0.001,
+    longitude:36.817223+index*0.001,
+    price_level:(index%4)+1,
+    booking_required:index===5,
+    last_confirmed_at:null,
+  })), "listing_id");
 
   const submissionIds = {
     alpha: "d7000000-0000-4000-8000-000000000001",

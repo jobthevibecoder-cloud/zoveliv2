@@ -1,6 +1,6 @@
 # ZOVELI V2 — Progress Log
 
-Last updated: 19 December 2026. Read this file at the start of every ZOVELI task and update it before ending.
+Last updated: 20 December 2026. Read this file at the start of every ZOVELI task and update it before ending.
 
 ## Identity and infrastructure
 - ZOVELI V2 only. Never mix with legacy jobthevibcoder-cloud/zoveli repo, deployment or data.
@@ -296,3 +296,137 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - The production route checks are read-only smoke tests, not signed-in end-to-end acceptance. We did not create a fake production account or test booking/payment. Full authenticated workflows remain for controlled local/test-user acceptance.
 - Vercel's PR preview deployment attempt was rate-limited by the free daily deployment quota, but the post-merge production deployment succeeded and is READY. No additional hosted Supabase project/branch or recurring cost was created.
 - Remaining business-plan gaps are tracked in `docs/business-plan-acceptance-checklist.md`: itinerary stop planning, booking/payment/My Day/offline journey, fulfilment, field-agent workflow, menus/media/maps/notifications, malware scanning and evidence retention, monitoring/incident response, unit economics and destination launch.
+
+## Food supply, independent verification, discovery and day-planner hardening — 20 December 2026
+
+- PR #14 remains a draft feature branch; no production deployment or production Supabase migration/data mutation has occurred.
+- Food catalogue fields now include category, tags, dietary claims, menu summary, opening hours, average visit duration, coordinates, price level and booking requirement. Provider-entered data is explicitly a claim and no longer sets the independent last-confirmed timestamp.
+- Added an independent admin food-detail verification record and checklist covering business identity, physical location, menu/dietary claims, operating hours, price accuracy and applicable food-safety requirements. All checks must pass before food details can be marked verified.
+- Food verification requires a genuine city/address, price or price level, coordinates, a useful menu summary and all seven days of operating hours. The independent verification timestamp is written only by the protected admin RPC, not by providers.
+- Editing material food details invalidates the independent verification and returns a published listing to pending review. Public food details are hidden when provider verification/compliance is no longer current or food-detail verification is older than 180 days.
+- Listing publication now requires both current provider verification with clear compliance and current independent food-detail verification. The admin queue displays provider-supplied facts and the independent review panel; publication controls remain disabled until both gates pass.
+- Provider food-detail write privileges exclude the independent confirmation timestamp. The verification records are admin-readable only and written through an admin-checked security-definer RPC.
+- Local demo fixtures now include clearly labelled synthetic food details and local-only coordinates. The local RLS test exercises a failed publication attempt, an incomplete food checklist, successful synthetic admin verification, demo listing publication, demo traveller visibility and continued anonymous isolation. Demo fixtures remain guarded to local Supabase only.
+- Day planner now filters its add-stop choices to currently visible verified food details, permits synthetic stops only for reserved demo identities against localhost/127.0.0.1, checks date-specific opening hours, budgets and total visit/transfer time, supports ordered stops, and creates external Google Maps routes using the chosen travel mode and starting location. Transfer buffers remain user estimates, not live travel ETAs.
+- Place details show the date food details were independently checked and are hidden if the food verification is absent or stale. Discovery uses an inner join to exclude listings without currently visible food verification.
+- Fixed the first CI build failure: an accidental literal backslash-n in the place-detail file caused a parser error. That source was corrected; unused planner import removed; action cache invalidation now targets the actual /member/day route.
+- New migrations: 20261220130000_food_listing_independent_verification.sql and 20261220131500_public_food_verification_gate.sql; added pgTAP privilege tests and expanded local demo RLS acceptance.
+- Verification status: the earlier run on commit 8ef5df2ec8f6cbf4f78ff5967855ce2964ed8459 passed migration reset, database tests, demo seeding and cross-account RLS, then failed at the app build because of the literal newline syntax error. Subsequent fixes and migrations have not yet received a successful CI run at the current branch head. Vercel preview deployments are blocked by the free daily deployment limit. Do not merge or deploy until current CI and authenticated local browser acceptance pass.
+- Genuine supply remains blocked on actual evidence from the existing kwa mato owner and a real human review/inspection. No real provider was automatically verified, no production data was fabricated, and bookings/payments remain disabled.
+
+## Verification hardening and planner acceptance coverage — 20 December 2026
+
+- Independent food-detail verification now has seven required checks: business identity, physical location, menu/dietary claims, operating hours, price accuracy, typical visit duration and food-safety requirements.
+- Verification also requires complete planning data: city/address, coordinates, useful menu summary, all seven days of hours, and a price or price level. The reviewer must record evidence/source notes.
+- Food verification is admin-only, independently timestamped, expires after 180 days, and is required by the database publication RPC. Public food facts and place details are hidden when that review is absent or stale.
+- Providers cannot update the verification timestamp or delete food-detail rows. Changes to material food fields, listing identity/location/price, or provider identity/contact/location invalidate the food review and return published listings to pending review.
+- Added local tests for anonymous hiding of demo and unreviewed food details, local demo traveller access to synthetic food data, admin verification checklist enforcement, publication gate, and verification invalidation after provider listing edits.
+- Day planner corrections: only currently visible verified food places are offered for selection; local demo lookups avoid requiring a public provider join; map routes include the first stop when a start location is supplied, use transit mode where selected, count an initial transfer buffer, and warn if a plan crosses midnight. Missing coordinates no longer crash the route calculation.
+- Added business-plan checklist updates to distinguish implemented foundations from unfinished launch requirements.
+- Latest code is on draft PR #14, head commit  e93f292a51742672b7056615631a139a57f3f685. The last observed CI run was still the earlier run on 8ef5df2ec8f6cbf4f78ff5967855ce2964ed8459, which failed only at the Next build parser error after migrations, pgTAP, demo seed and cross-account RLS had passed. The parser issue was corrected, but no fresh workflow run has been returned for the latest head; Vercel preview is blocked by the free daily deployment limit.
+- Do not merge, deploy or mark the PR ready until a current CI run passes, local browser acceptance is performed and the new migrations/RLS tests are verified. Production remains unchanged.
+
+## Public discovery RLS correction — 20 December 2026
+
+- Fresh GitHub Actions run 50590538624 successfully started local Supabase and applied every committed migration, including the food verification and invalidation triggers.
+- The database regression stage then caught an anonymous SELECT permission issue: the public food-details policy directly joined the private providers table. This was not a data leak, but it prevented anonymous catalogue reads and failed the regression suite.
+- Corrected with private.food_listing_publicly_eligible(uuid), a restricted security-definer predicate that returns only a boolean eligibility result. The public RLS policy now calls this helper; anonymous users still receive no direct SELECT privilege on providers or food verification records.
+- Added pgTAP assertions for the restricted helper and absence of anonymous provider-table access. A fresh CI run is required to confirm all database tests, demo seed/RLS acceptance and application build pass.
+- Production remains unchanged; no production data or verification state was written.
+
+## Latest CI regression findings — 20 December 2026
+
+- The corrected public eligibility helper passed the full pgTAP suite: 13 database tests passed, and all migrations rebuilt successfully.
+- The next stage exposed a demo seed conflict target mismatch: food_listing_details is keyed by listing_id, while the generic seed helper defaulted to id. The local seed now explicitly upserts on listing_id.
+- The remaining acceptance sequence (demo seed, cross-account RLS, app build and route smoke tests) must be rerun against the new commit before merge. No production state has been changed.
+
+## Demo RLS test correction — 20 December 2026
+
+- The latest run passed migration reset, all 13 pgTAP tests and local demo seeding. The cross-account script then failed because it attempted to edit an is_demo=true listing using a provider account.
+- This was an invalid test assumption, not a reason to weaken the production RLS policy: provider updates are intentionally restricted to is_demo=false listings. Synthetic demo listings must remain immutable to provider accounts.
+- Updated the isolated test to use the local-only Supabase service role for the metadata mutation used to exercise the database invalidation trigger. It still verifies that the prior food verification is removed, the confirmation timestamp is cleared and the listing returns to pending review.
+- The revised RLS test and application build remain to be rerun. Production remains untouched.
+
+## CI runner rate-limit hardening — 20 December 2026
+
+- The corrected local demo seed completed successfully. The cross-account RLS test was being revised to use the local service role for the isolated database-trigger mutation; demo provider accounts remain unable to edit is_demo=true rows by design.
+- A subsequent run stopped before Supabase startup because the setup action's unauthenticated latest CLI release lookup hit GitHub API rate limits. This is infrastructure setup, not an application or migration failure.
+- Pinned Supabase CLI to the current v3.7.0 release and supplied the workflow's GitHub token. The cleanup step now runs only if the CLI setup succeeded, avoiding a secondary supabase command not found error.
+- A new workflow run is required to verify the revised demo RLS script, app build and public route smoke tests.
+
+## Full local demo and build regression — 20 December 2026
+
+- Run 90 passed: Supabase CLI setup, local stack startup, all migrations, 13 pgTAP tests, local demo fixture seed, and the expanded cross-account RLS acceptance including admin food verification, publication gating and review invalidation.
+- The production build compiled successfully but TypeScript rejected the opening-hours value type in the public place detail page. This was a type annotation issue; the opening-hours union is now explicitly typed as either a list of open/close slots or a closed-day marker.
+- Run 91 is queued against the corrected type. The public route smoke tests have not yet run because the prior build stopped at type-checking.
+- The Supabase CLI workflow now pins v3.7.0 and uses the GitHub token; setup succeeded in run 90.
+- Production remains unchanged. No real provider has been verified or published.
+
+## Green local acceptance milestone — 20 December 2026
+
+- Run 93 completed successfully on the current food-discovery/day-planner branch.
+- Passed: pinned Supabase CLI setup, isolated local stack startup, clean database rebuild from all committed migrations, 13 pgTAP tests, local-only demo seed, expanded cross-account RLS acceptance, Next.js production build/TypeScript checks, homepage/health/demo-detail HTTP smoke tests, and local stack cleanup.
+- The smoke test confirmed that the synthetic demo listing remains absent from anonymous discovery and its public detail route renders not-found.
+- This is a green CI/local acceptance result only. A Vercel preview was not created because the free daily deployment quota had been exhausted earlier; no production deployment or production database mutation has occurred.
+- Authenticated interactive browser acceptance for the provider workspace, admin review form and traveller day planner remains outstanding. Do not merge until that is performed or explicitly accepted as a documented remaining verification item.
+
+## Nearby discovery and curated editorial collections — 20 December 2026
+
+- Added an opt-in Near me control. The browser requests location only after a user click, rounds coordinates to three decimal places, uses them only in the current search URL, and sorts currently eligible food places by straight-line distance. The UI explicitly distinguishes straight-line distance from road travel time.
+- Added admin-managed food collections with title, URL slug, description, display order and draft/published/archived state. Administrators can add/remove only currently eligible real food listings. The database refuses to publish an empty collection.
+- Added public collection pages and a homepage collection section. Public collection items are filtered through the same current provider and independent food-verification eligibility predicate; demo and expired/unverified listings cannot appear.
+- Added collection RLS, admin-checked RPCs and pgTAP privilege tests. Added an admin operations link to the collection workspace.
+- Planner budget labels now correctly describe published starting prices as estimates rather than guaranteed final menu totals.
+- The previous full local acceptance run passed all migrations, 13 pgTAP tests, demo RLS acceptance, production build and HTTP smoke tests before these additional proximity/collection changes. A fresh CI run is required for the new collection migration, tests and UI.
+- Production remains unchanged. No real provider or food collection has been created or published; real eligible supply is still required.
+
+## Curated collection permissions regression — 20 December 2026
+
+- The full schema reset passed with the new collection tables and RPCs. The new pgTAP suite correctly caught inherited/default table write privileges on food_collections and food_collection_items for anon.
+- Explicitly revoked all PUBLIC and anon privileges before granting SELECT to anon/authenticated and INSERT/UPDATE/DELETE only to authenticated; RLS still limits writes to administrators.
+- The collection privilege tests must be rerun on the latest migration before considering the collection feature accepted. The application build and smoke tests were skipped because pgTAP stopped the previous run.
+- No production data or privileges were changed; this fix is only in the local migration branch.
+
+## Collection page prerender correction — 20 December 2026
+
+- The latest collection-enabled CI run passed Supabase startup, all migrations, the full pgTAP suite (including collection permissions), local demo seeding and cross-account RLS.
+- Next compiled successfully and TypeScript passed, but Next.js Cache Components rejected prerendering the authenticated /admin/food-collections page because it reads session/database state. Added connection() to make the admin page request live server data.
+- Added the same explicit dynamic connection to the public /food-collections/[slug] route, which also loads request-time database content.
+- A fresh build and route smoke test are required against these changes. No production deployment or data mutation has occurred.
+
+## Next.js blocking-route configuration — 20 December 2026
+
+- The collection-enabled run passed all migrations, all pgTAP tests, local demo seeding and cross-account RLS.
+- The build still rejected /admin/food-collections even with connection(), because Cache Components requires a blocking route or a Suspense boundary for request-time session/database access.
+- Set export const instant = false on the authenticated admin collection page and the public collection detail page, matching Next.js 16's documented blocking-route option. Kept connection() for explicit request-time behavior.
+- A fresh build and route smoke run is required for the latest route configuration.
+
+## Latest collection + nearby discovery acceptance — 20 December 2026
+
+- GitHub Actions run 50593266014 completed successfully for commit b3c6685c08f9ccfd393aa32ce3e86bc686a89a87.
+- Passed Supabase CLI setup (pinned v3.7.0), isolated local stack startup, clean rebuild of all migrations, all pgTAP database tests including food verification and collection permissions, local demo seed, cross-account RLS acceptance, Next.js production build/TypeScript checks, public homepage/health/demo-detail route smoke tests and full stack cleanup.
+- The authenticated food-collection admin route and public collection detail route now opt into blocking request-time rendering with instant=false and connection().
+- No current authenticated browser automation has exercised the collection editor, provider form or traveller planner interactions. CI verifies the schema/RPC/RLS and public route rendering, not every interactive form.
+- Vercel preview/production deployment has not been made for this exact latest code commit. Earlier preview deployment(s) do not prove the latest source. Production database and real provider records remain untouched.
+- PR #14 remains draft pending interactive preview acceptance, final review and explicit merge decision.
+
+## Production schema rollout and preview smoke test — 20 December 2026
+
+- Applied the eight additive food-discovery/day-planner/verification/collection migrations to production project ynnddaqxsykfmpvxcuxz using the Supabase migration workflow. The resulting production migration versions are recorded in Supabase and the corresponding repository migration filenames have been renamed to match those exact versions.
+- Production post-migration read-only audit: 1 Auth user, 0 demo Auth users, 0 demo listings, 0 food detail rows, 0 food verification rows, 0 food collections/items, 0 bookings. RLS is enabled on all four new tables and all eight itinerary-planning columns exist.
+- Existing production supply was unchanged: provider kwa mato remains draft/not_submitted, listing mutitika food flow remains draft and non-demo. No real provider was verified and no synthetic data was inserted.
+- Preview deployment dpl_ACUQBvZ18utc3F2L4hexiKbL6eZr (commit 72c9816) was READY. It contains the same application source as the current branch; the only later commit changes migration filenames to match the production-applied versions.
+- Preview smoke tests: homepage 200 with the empty-catalogue state and Near me control; API health 200/ok; anonymous /admin/food-collections and /member/day redirect to sign-in; nonexistent collection and both draft/demo listing detail routes render 404. Homepage did not contain the demo identity or draft listing.
+- Vercel refused a new exact-head preview deployment because the free daily deployment API quota (>100 deployments) is exhausted for 24 hours. No paid plan or billing change was made.
+- Authenticated interactive browser acceptance remains outstanding. PR #14 stays draft and has not been merged; production app deployment has not been changed.
+
+## Exact production-migration filename CI confirmation — 20 December 2026
+
+- After renaming all eight migration files to the exact versions recorded by the production Supabase migration history, GitHub Actions run 50593848258 passed on commit 2f2bea2aa3fd23d3b31733a9385acc8913f1e420.
+- This confirms a clean local reset using the same migration versions now recorded in production. The subsequent progress.md-only commit does not change application or migration content.
+- PR #14 remains draft. No production application deployment or merge has occurred.
+
+## Post-migration production smoke — 20 December 2026
+
+- Production /api/health returned HTTP 200 with status ok after all eight schema migrations.
+- Production homepage returned HTTP 200 and did not contain demo identities. The deployed production application remains on its prior version; this check confirms schema-only migration compatibility and service health, not deployment of the new UI.
