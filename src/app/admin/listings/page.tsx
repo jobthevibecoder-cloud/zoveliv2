@@ -31,7 +31,7 @@ async function ListingModerationContent(){
   ids.length?supabase.from("food_listing_verifications").select("listing_id,status,review_notes,reviewed_at,verified_at,checks").in("listing_id",ids):Promise.resolve({data:[],error:null})
  ]);
  if(foodError||verificationError)throw new Error("Could not load food verification details.");
- const foodById=new Map(((foodRows||[]) as FoodDetails[]).map(item=>[item.listing_id,item]));
+ const foodById=new Map(((foodRows||[]) as FoodDetails[]).map(item=>[item.listing_id,item] as const));
  const verificationById=new Map(((verificationRows||[]) as FoodVerification[]).map(item=>[item.listing_id,item]));
  const rows=baseRows.map(item=>({...item,foodDetails:foodById.get(item.id)||null,foodVerification:verificationById.get(item.id)||null}));
  const pending=rows.filter(item=>item.status==="pending_review");
