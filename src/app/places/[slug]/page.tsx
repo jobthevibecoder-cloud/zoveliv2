@@ -9,7 +9,7 @@ type Place = {
   id: string; slug: string; title: string; description: string | null;
   city: string | null; region: string | null; address: string | null;
   country_code: string; currency: string; price_from_minor: number | null;
-  vertical: string; provider_id: string; food_details: {category:string;tags:string[];dietary_tags:string[];menu_summary:string|null;opening_hours:Record<string,{open:string;close:string}[]|{closed:true}>;average_visit_minutes:number;latitude:number|null;longitude:number|null;price_level:number|null;booking_required:boolean}|null;
+  vertical: string; provider_id: string; food_details: {category:string;tags:string[];dietary_tags:string[];menu_summary:string|null;opening_hours:Record<string,{open:string;close:string}[]|{closed:true}>;average_visit_minutes:number;latitude:number|null;longitude:number|null;price_level:number|null;booking_required:boolean;last_confirmed_at:string|null}|null;
   provider: { id: string; public_name: string; status: string; verification_status: string; verified_at: string | null } | null;
 };
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ async function PlaceDetailContent({ params }: Props) {
   const { slug } = await params;
   const supabase = await createClient();
   const { data, error } = await supabase.from("listings")
-    .select("id,slug,title,description,city,region,address,country_code,currency,price_from_minor,vertical,provider_id,food_details:food_listing_details(category,tags,dietary_tags,menu_summary,opening_hours,average_visit_minutes,latitude,longitude,price_level,booking_required),provider:providers!inner(id,public_name,status,verification_status,verified_at)")
+    .select("id,slug,title,description,city,region,address,country_code,currency,price_from_minor,vertical,provider_id,food_details:food_listing_details(category,tags,dietary_tags,menu_summary,opening_hours,average_visit_minutes,latitude,longitude,price_level,booking_required,last_confirmed_at),provider:providers!inner(id,public_name,status,verification_status,verified_at)")
     .eq("slug", slug).eq("status", "published").eq("is_demo", false)
     .eq("provider.status", "verified").eq("provider.verification_status", "verified")
     .maybeSingle();
@@ -65,6 +65,7 @@ async function PlaceDetailContent({ params }: Props) {
         {food?.menu_summary?<section className="place-detail-extra"><h2>Food and menu</h2><p>{food.menu_summary}</p></section>:null}
         {food?.tags?.length?<p className="food-detail-tags">{food.tags.join(" · ")}</p>:null}
         {food?.dietary_tags?.length?<p className="muted">Dietary information: {food.dietary_tags.join(" · ")}</p>:null}
+        {food?.last_confirmed_at?<p className="muted">Food details independently checked {new Date(food.last_confirmed_at).toLocaleDateString()}.</p>:null}
         <section className="place-detail-extra"><h2>Opening hours</h2>{food?.opening_hours&&Object.keys(food.opening_hours).length?<ul className="hours-list">{Object.entries(food.opening_hours).map(([day,value])=><li key={day}><b>{day.toUpperCase()}</b><span>{"closed" in value?"Closed":value.map(slot=>slot.open+"–"+slot.close).join(", ")}</span></li>)}</ul>:<p className="muted">Opening hours have not yet been confirmed. Contact the business before travelling.</p>}</section>
         {food?.latitude!==null&&food?.longitude!==null&&food?<p><a className="text-button" href={"https://www.google.com/maps/dir/?api=1&destination="+food.latitude+","+food.longitude} target="_blank" rel="noreferrer">Get directions ↗</a></p>:null}
         <div className="notice notice-info">ZOVELI is currently in preview. Bookings and payments are not enabled. Opening hours, prices and availability can change; confirm them directly with the business before travelling.</div>
