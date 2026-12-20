@@ -1,0 +1,31 @@
+name: Local Supabase reproducibility
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/local-supabase-reproducibility.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/local-supabase-reproducibility.yml"
+
+jobs:
+  database-reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated local Supabase
+        run: supabase start -x studio,mailpit,logflare,vector
+      - name: Rebuild database from committed migrations
+        run: supabase db reset
+      - name: Run database regression tests
+        run: supabase test db
+      - name: Stop local stack
+        if: always()
+        run: supabase stop --no-backup
