@@ -468,7 +468,7 @@ export async function removeItineraryStopAction(formData:FormData){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/sign-in?next=%2Fmember");
  const {error}=await supabase.from("itinerary_items").delete().eq("id",itemId).eq("itinerary_id",itineraryId);
  if(error)throw new Error("Could not remove this stop.");
- revalidatePath("/member/days/"+itineraryId);
+ revalidatePath("/member/day");
 }
 
 export async function moveItineraryStopAction(formData:FormData){
