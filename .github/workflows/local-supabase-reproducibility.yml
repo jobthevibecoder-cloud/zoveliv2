@@ -1,4 +1,5 @@
 name: Local Supabase reproducibility
+# Rebuild and test food verification, curated collections and day planning only in an isolated local stack.
 
 on:
   pull_request:
