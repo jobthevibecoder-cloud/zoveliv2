@@ -23,6 +23,7 @@ create index food_collections_public_order_idx on public.food_collections(status
 create index food_collection_items_listing_idx on public.food_collection_items(listing_id);
 alter table public.food_collections enable row level security;
 alter table public.food_collection_items enable row level security;
+revoke all on public.food_collections,public.food_collection_items from public,anon;
 grant select on public.food_collections,public.food_collection_items to anon,authenticated;
 grant insert,update,delete on public.food_collections,public.food_collection_items to authenticated;
 create policy food_collections_public_read on public.food_collections
