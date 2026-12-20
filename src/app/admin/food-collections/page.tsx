@@ -3,6 +3,7 @@ import {redirect} from "next/navigation";
 import {connection} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {addFoodCollectionItemAction,removeFoodCollectionItemAction,saveFoodCollectionAction} from "@/app/actions";
+export const instant = false;
 type Collection={id:string;slug:string;title:string;description:string|null;status:string;sort_order:number};
 type Eligible={listing_id:string;slug:string;title:string;city:string|null};
 type CollectionItem={collection_id:string;listing_id:string;sort_order:number;listing:{slug:string;title:string;city:string|null}|{slug:string;title:string;city:string|null}[]|null};
