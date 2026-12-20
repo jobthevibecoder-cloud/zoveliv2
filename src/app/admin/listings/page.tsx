@@ -37,7 +37,7 @@ async function ListingModerationContent(){
  const pending=rows.filter(item=>item.status==="pending_review");
  const reviewed=rows.filter(item=>item.status!=="pending_review");
  return <main className="member-page">
-  <div className="member-heading"><div><p className="eyebrow">ZOVELI operations</p><h1>Listing moderation</h1><p className="muted">Review provider-submitted food listings before public discovery.</p><p><Link href="/admin/provider-applications" className="text-button">Provider applications →</Link> · <Link href="/admin/trust" className="text-button">Provider trust & safety →</Link></p></div></div>
+  <div className="member-heading"><div><p className="eyebrow">ZOVELI operations</p><h1>Listing moderation</h1><p className="muted">Review provider-submitted food listings before public discovery.</p><p><Link href="/admin/provider-applications" className="text-button">Provider applications →</Link> · <Link href="/admin/trust" className="text-button">Provider trust & safety →</Link> · <Link href="/admin/food-collections" className="text-button">Food collections →</Link></p></div></div>
   <div className="notice notice-info">Only published, non-demo listings appear in public discovery. Publishing is locked until the associated provider is verified.</div>
   <section className="member-section"><p className="eyebrow">Needs attention</p><h2>Submitted for review</h2>
    {pending.length?<div className="simple-list">{pending.map(item=>{
