@@ -85,8 +85,17 @@ jobs:
           fi
           detail_status=$(curl --silent --show-error --output /tmp/zoveli-detail.html --write-out "%{http_code}" http://127.0.0.1:3000/places/demo-charlie-published-fixture)
           echo "DEMO place detail HTTP status: $detail_status"
-          if [ "$detail_status" != "404" ]; then
+          if [ "$detail_status" != "200" ] && [ "$detail_status" != "404" ]; then
             cat /tmp/zoveli-next.log
+            head -c 5000 /tmp/zoveli-detail.html || true
+            exit 1
+          fi
+          if grep -q "DEMO Charlie Published Fixture" /tmp/zoveli-detail.html || grep -q "DEMO Charlie Kitchen" /tmp/zoveli-detail.html; then
+            echo "Synthetic provider or listing details leaked from a public detail route"
+            exit 1
+          fi
+          if ! grep -qi "This page could not be found" /tmp/zoveli-detail.html; then
+            echo "Expected streamed not-found content was missing from the DEMO detail route"
             head -c 5000 /tmp/zoveli-detail.html || true
             exit 1
           fi
