@@ -1,0 +1,13 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select extensions.plan(8);
+select extensions.ok((select relrowsecurity from pg_class where oid='public.food_collections'::regclass),'food collections enforce RLS');
+select extensions.ok((select relrowsecurity from pg_class where oid='public.food_collection_items'::regclass),'food collection items enforce RLS');
+select extensions.ok(not has_table_privilege('anon','public.food_collections','insert'),'anonymous users cannot create editorial collections');
+select extensions.ok(not has_table_privilege('anon','public.food_collection_items','insert'),'anonymous users cannot curate collection items');
+select extensions.ok(not has_function_privilege('anon','public.save_food_collection(uuid,text,text,text,text,integer)','execute'),'anonymous users cannot save collections');
+select extensions.ok(has_function_privilege('authenticated','public.save_food_collection(uuid,text,text,text,text,integer)','execute'),'authenticated clients can invoke the admin-checked collection RPC');
+select extensions.ok(has_function_privilege('authenticated','public.list_eligible_food_listings()','execute'),'authenticated clients can invoke the admin-only eligible listing selector');
+select extensions.ok(not has_function_privilege('anon','public.add_food_collection_item(uuid,uuid,integer)','execute'),'anonymous users cannot add collection items');
+select * from extensions.finish();
+rollback;
