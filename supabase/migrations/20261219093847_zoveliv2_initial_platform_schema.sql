@@ -173,8 +173,8 @@ returns boolean language sql stable security definer set search_path=''
 as $function$ select exists(select 1 from public.provider_memberships pm where pm.provider_id=target_provider_id and pm.user_id=(select auth.uid())); $function$;
 revoke all on function private.has_app_role(text) from public,anon;
 revoke all on function private.is_provider_member(uuid) from public,anon;
-grant usage on schema private to authenticated;
-grant execute on function private.has_app_role(text),private.is_provider_member(uuid) to authenticated;
+grant usage on schema private to anon,authenticated;
+grant execute on function private.has_app_role(text),private.is_provider_member(uuid) to anon,authenticated;
 
 create or replace function public.handle_new_zoveliv2_user()
 returns trigger language plpgsql security definer set search_path=''
