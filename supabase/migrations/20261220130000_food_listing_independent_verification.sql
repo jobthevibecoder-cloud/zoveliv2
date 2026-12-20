@@ -84,6 +84,7 @@ begin
     and coalesce((p_checks->>'food_menu')::boolean,false)
     and coalesce((p_checks->>'operating_hours')::boolean,false)
     and coalesce((p_checks->>'price_accuracy')::boolean,false)
+    and coalesce((p_checks->>'visit_duration')::boolean,false)
     and coalesce((p_checks->>'food_safety')::boolean,false)
   ) then raise exception 'All independent food-supply checks must pass before verification.' using errcode='23514'; end if;
 
