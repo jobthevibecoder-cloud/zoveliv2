@@ -39,6 +39,7 @@ async function PlaceDetailContent({ params }: Props) {
   const provider = Array.isArray(place.provider) ? place.provider[0] : place.provider;
   const food = Array.isArray(place.food_details) ? place.food_details[0] : place.food_details;
   if (!provider || provider.status !== "verified" || provider.verification_status !== "verified") notFound();
+  if (!food) notFound();
   const { data: trust } = await supabase.from("provider_trust_public")
     .select("badge_status,verified_at,verified_until,last_inspected_at")
     .eq("provider_id", place.provider_id).maybeSingle();
