@@ -7,7 +7,7 @@ const anonKey = process.env.LOCAL_SUPABASE_ANON_KEY;
 const serviceKey = process.env.LOCAL_SUPABASE_SERVICE_ROLE_KEY;
 const seedSecret = process.env.DEMO_SEED_SECRET;
 if (!url || !anonKey || !serviceKey || !seedSecret || seedSecret.length < 24) {
-  throw new Error("Set LOCAL_SUPABASE_URL, LOCAL_SUPABASE_ANON_KEY and DEMO_SEED_SECRET.");
+  throw new Error("Set LOCAL_SUPABASE_URL, LOCAL_SUPABASE_ANON_KEY, LOCAL_SUPABASE_SERVICE_ROLE_KEY and DEMO_SEED_SECRET.");
 }
 const parsed = new URL(url);
 if (!["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) || parsed.port !== "54321") {
