@@ -13,7 +13,9 @@ These are product direction documents, not proof that features are implemented. 
 
 **Completed in the local acceptance phase:** reproducible local Supabase reset from committed migrations; isolated synthetic provider/traveller/trust fixtures with private DEMO-only PDF evidence; database RLS regression and cross-account isolation checks; anonymous exclusion of demo listings; searchable food catalogue and public detail routes gated to published, currently verified, non-demo listings; Next.js production build and HTTP route smoke tests. CI run `50578391178` passed.
 
-**Still pending before a real destination launch:** full browser-driven provider/admin/customer workflows; complete traveller planning and My Day/offline ticket journey; field verification and provider fulfilment operations; real verified supply and opening-hours validation; media/maps/notifications/support operations; malware scanning and evidence retention/deletion controls; monitoring, incident response, unit economics and destination go-to-market acceptance. Synthetic demo records do not count as real supply, real reviews or evidence. Bookings, live payments and payouts remain disabled until their separate launch gates pass.
+**Current implementation after PR #14 work (not yet accepted/merged):** structured food details, provider entry forms, independent admin food-detail verification, expiry/invalidation rules, publication gating, category/price discovery filters and a persistent ordered day-planner foundation are implemented on a draft feature branch. The first CI run exposed a syntax error and later fixes are awaiting a fresh successful run. Vercel preview deployment is rate-limited by the free daily deployment quota. No production database or deployment has been changed.
+
+**Still pending before a real destination launch:** genuine evidence and human verification for a real provider; onsite/field-agent inspection workflow; real food inventory and independently confirmed opening hours; photos/media and editorial collections; proximity discovery and ranking; live route ETAs, capacity and availability-aware itinerary optimization; full browser-driven acceptance; My Day/offline ticket, booking, fulfilment, support and completion journey; notifications; malware scanning and evidence retention/deletion; monitoring, incident response, unit economics and destination go-to-market acceptance. Synthetic demo records do not count as real supply, real reviews or evidence. Bookings, live payments and payouts remain disabled until their separate launch gates pass.
 
 ## Strategic product definition
 
@@ -39,26 +41,26 @@ Guiding principles: trust before scale; local before generic; journey over trans
 - [ ] Versioned migrations, backups, monitoring, request tracing and operational audit.
 
 ### 2. Food vertical and trusted supply
-- [ ] Structured food places: name, coordinates/address, descriptions, price level, hours, categories, photos, owner relationship, verification and publication states, menu information.
-- [ ] Provider can claim/create and maintain a business listing through a controlled workflow.
+- [~] Structured food places: name, coordinates/address, descriptions, price level, hours, categories, owner relationship, independent food-detail verification and publication states, menu information. Photos/media remain outstanding.
+- [~] Provider can create and maintain a business listing and submit structured food details; actual claim/ownership proof and real supply verification remain pending.
 - [ ] Listing ownership is separate from verification and publication state.
-- [ ] Field verification supports location/photo match, business reality, appropriate identity/authorization checks, menu accuracy, hygiene/safety observations, interview, evidence, timestamps and outcome.
+- [~] Independent admin food-detail review now requires identity, location, menu, hours, price and food-safety checks with evidence notes. Field-agent assignment, onsite checklist, geotagged photo match and inspection operations remain outstanding.
 - [ ] Verification outcomes remain separate from listing publication state.
-- [ ] Public catalog contains only genuinely sourced, reviewed, eligible listings. Synthetic/demo fixtures never appear as genuine supply.
+- [~] Public catalogue now requires current provider trust plus independently verified food details and excludes demo listings. Real supply is not yet present; local demo acceptance remains synthetic and isolated.
 
 ### 3. Discovery and editorial guidebook
-- [ ] Search by text, category, location/proximity, price, rating, availability and curated collections.
-- [ ] Public discovery enforces publication and trust gates server-side.
+- [~] Search by text, city, category and price level is implemented. Proximity, rating, availability and curated collections remain outstanding.
+- [~] Public discovery enforces publication, non-demo, current provider trust and fresh independent food-detail verification server-side.
 - [ ] Editorial collections explain why a place is worth visiting and provide useful local context.
 - [ ] Map supports orientation and does not replace editorial discovery.
 - [ ] Ranking/recommendation behavior is explainable and diagnosable.
 - [ ] AI may assist planning/recommendations but is not source of truth for inventory, pricing, availability or payments.
 
 ### 4. Planning and itinerary engine
-- [ ] Create a day using date, start location, available time, budget, interests, mobility/walking tolerance and preferences.
-- [ ] Ordered stops retain subject, time window, expected duration, price, booking requirement and operational status.
-- [ ] Planning accounts for opening hours, duration, travel time, capacity, booking requirements and geographic clustering.
-- [ ] Itinerary explains inclusions, costs and next actions.
+- [~] Day planner captures date, start location/time, available time, budget, interests, travel mode, transfer buffer and walking tolerance.
+- [~] Ordered stops persist with place, visit duration, known price, booking requirement and stop status; explicit time windows and booking availability remain outstanding.
+- [~] Planning checks recorded opening hours, visit duration, user-entered transfer buffers and known prices. Live travel-time estimates, capacity, availability and geographic clustering remain outstanding.
+- [~] Itinerary shows known costs, unknown-price warnings, time/budget conflicts, opening-hour warnings and booking-contact reminders; full inclusions and live availability remain outstanding.
 - [ ] Saved places and itinerary persist across sessions.
 
 ### 5. Booking, ticketing, My Day and memory
