@@ -25,3 +25,5 @@ Record environment, reproduction, expected/actual result, request ID and redacte
 | V2-016 | High | Listing moderation UI has not yet received authenticated user acceptance. | Closed for initial workflow: user confirmed Request changes saved the message and moved the listing into decision history; PR #4 merged. Reject/publish remain untested. | Reopen if a moderation regression is reported; test reject and verified publish before public launch. |
 
 | V2-017 | High | Evidence uploads and provider reports need signed-in browser and privacy-retention validation. | Private Storage bucket, short-lived admin signed URLs, owner-scoped RLS and report rate limit are implemented. | Test upload/read separation with two accounts; define document retention and deletion process before launch. |
+
+| V2-018 | Medium | Uploaded evidence files are not malware-scanned and no automated retention/deletion policy is defined. | Files are private and only admins receive short-lived signed previews; accepted MIME types and 10 MB size limits are enforced. | Add malware scanning and a documented retention/deletion schedule before broad provider onboarding. |
