@@ -26,9 +26,10 @@ Do not push the reconstructed baseline as a new production migration. Its versio
 2. Run `supabase start` from the V2 repository.
 3. Run `supabase db reset`; this applies the baseline and every committed feature migration.
 4. Run `supabase test db` and confirm the local database regression tests pass.
-5. Only after reset/tests pass, run the local-only DEMO fixture script with an explicit local target guard.
-6. Run app and authenticated browser tests against local Supabase.
-7. Stop the stack with `supabase stop` when finished.
+5. Set `LOCAL_SUPABASE_URL=http://127.0.0.1:54321`, `LOCAL_SUPABASE_SERVICE_ROLE_KEY` to the service-role key shown by `supabase status -o env`, and a unique `DEMO_SEED_SECRET` of at least 24 characters. Keep these values local and out of Git.
+6. Run `pnpm demo:seed`. The script refuses any non-local URL, creates reserved `@demo.zoveli.invalid` Auth users, synthetic providers/listings/trust cases and private DEMO-only PDF evidence, and prints unique test credentials.
+7. Run the app and authenticated browser tests against local Supabase. All seeded listings are `is_demo=true`; no production data or real payment processor is used.
+8. Stop the stack with `supabase stop` when finished.
 
 ## Fixture acceptance
 
