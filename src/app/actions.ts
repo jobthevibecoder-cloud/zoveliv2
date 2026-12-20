@@ -127,7 +127,7 @@ function foodDetailsFromForm(formData:FormData){
  if(!categories.includes(category)||!Number.isInteger(duration)||duration<10||duration>360||openingHours===null)return null;
  if((latRaw&&!Number.isFinite(latitude))||(lngRaw&&!Number.isFinite(longitude))||(latitude!==null&&(latitude < -90||latitude>90))||(longitude!==null&&(longitude < -180||longitude>180))||((latitude===null)!==(longitude===null)))return null;
  if(priceLevel!==null&&(!Number.isInteger(priceLevel)||priceLevel<1||priceLevel>4))return null;
- return {category,tags:splitTags(formData.get("foodTags")),dietary_tags:splitTags(formData.get("dietaryTags")),menu_summary:clean(formData.get("menuSummary"),2000)||null,opening_hours:openingHours,average_visit_minutes:duration,latitude,longitude,price_level:priceLevel,last_confirmed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ return {category,tags:splitTags(formData.get("foodTags")),dietary_tags:splitTags(formData.get("dietaryTags")),menu_summary:clean(formData.get("menuSummary"),2000)||null,opening_hours:openingHours,average_visit_minutes:duration,latitude,longitude,price_level:priceLevel,booking_required:formData.get("bookingRequired")==="on",last_confirmed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
 }
 
 async function hasProviderManagementAccess(supabase:Awaited<ReturnType<typeof createClient>>,providerId:string,userId:string){
