@@ -4,19 +4,34 @@ on:
   pull_request:
     paths:
       - "supabase/**"
+      - "scripts/seed-demo.mjs"
+      - "scripts/test-demo-rls.mjs"
+      - "src/app/**"
+      - "package.json"
       - ".github/workflows/local-supabase-reproducibility.yml"
   push:
     branches: [main]
     paths:
       - "supabase/**"
+      - "scripts/seed-demo.mjs"
+      - "scripts/test-demo-rls.mjs"
+      - "src/app/**"
+      - "package.json"
       - ".github/workflows/local-supabase-reproducibility.yml"
 
 jobs:
   database-reset:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install application dependencies
+        run: bash scripts/restore-lockfile.sh && pnpm install --frozen-lockfile
       - uses: supabase/setup-cli@v1
         with:
           version: latest
@@ -26,6 +41,39 @@ jobs:
         run: supabase db reset
       - name: Run database regression tests
         run: supabase test db
+      - name: Export local-only credentials for acceptance tests
+        shell: bash
+        run: |
+          eval "$(supabase status -o env)"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "LOCAL_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "LOCAL_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "LOCAL_SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          echo "DEMO_SEED_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Seed local-only DEMO workflows
+        run: pnpm demo:seed
+      - name: Verify cross-account RLS isolation
+        run: pnpm demo:test-rls
+      - name: Build application against local Supabase
+        run: pnpm build
+      - name: Start production build and smoke-test public routes
+        shell: bash
+        run: |
+          pnpm start > /tmp/zoveli-next.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /tmp/zoveli-health.json; then break; fi
+            sleep 2
+          done
+          test -s /tmp/zoveli-health.json
+          curl --fail --silent http://127.0.0.1:3000/ > /tmp/zoveli-home.html
+          grep -q "Discover local food" /tmp/zoveli-home.html
+          if grep -q "DEMO Charlie Published Fixture" /tmp/zoveli-home.html; then
+            echo "Synthetic listing leaked into public homepage"
+            exit 1
+          fi
+          detail_status=$(curl --silent --output /dev/null --write-out "%{http_code}" http://127.0.0.1:3000/places/demo-charlie-published-fixture)
+          test "$detail_status" = "404"
       - name: Stop local stack
         if: always()
         run: supabase stop --no-backup
