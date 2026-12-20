@@ -222,3 +222,13 @@ Last updated: 19 December 2026. Read this file at the start of every ZOVELI task
 - Listing publication gate strengthened: provider must have status and verification_status both verified, a non-null unexpired verification_expires_at, verified_at, and compliance_status clear. A request for more information on an already verified provider removes its trust badge and hides published listings pending re-review.
 - Verified current records after tests: provider `kwa mato` remains draft/not_submitted/clear; listing `mutitika food flow` remains unpublished. The test temporarily set listing to pending_review inside a transaction and confirmed publish was rejected for the unverified provider; original listing status was restored.
 - Latest PR #5 head was rebuilt as one commit on top of main; compare shows 1 commit ahead, 0 behind, mergeable true. Latest complete code build passed before the final migration filename alignment.
+
+
+## Provider Trust & Safety merge — 20 December 2026
+- PR #5 `feat/provider-trust-safety` was squash-merged into `main`: https://github.com/jobthevibecoder-cloud/zoveliv2/pull/5.
+- Merge commit: `592387d1718cb7c52c10afb005a0d23fcc094d95`. GitHub confirmed PR closed/merged. Branch was 11 commits ahead, 0 behind; Vercel status check on head commit succeeded; no GitHub review threads or requested changes were present.
+- The Trust & Safety schema and RPC migrations had already been applied to the dedicated V2 Supabase project `ynnddaqxsykfmpvxcuxz`; migration source, UI and operational docs are now merged into main.
+- Production Vercel deployment `dpl_DPB72N2wm3qD7CQsnRWJwAZBhxBZ` started from the merge commit and was BUILDING at the time of this update. Do not claim production READY until checked.
+- User will arrange a real provider's permission and test the genuine evidence upload and verification workflow. Keep test evidence private; never upload documents without the provider's explicit informed permission.
+- Outstanding acceptance: provider upload + resubmission, admin document review and time-bounded verification, trust badge/public profile, report handling, appeals, two-account provider isolation and end-to-end expiry behavior. Existing `kwa mato` remains unverified and `mutitika food flow` remains unpublished unless changed through actual admin review.
+- Outstanding launch hardening: malware scanning for uploaded evidence, documented retention/deletion schedule, production monitoring/alerts, abuse and report triage procedures, and privacy/terms wording for identity and business documents. Payments/bookings/payouts remain disabled.
