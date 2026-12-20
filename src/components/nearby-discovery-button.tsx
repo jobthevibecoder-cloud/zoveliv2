@@ -7,8 +7,8 @@ export function NearbyDiscoveryButton({active}:{active:boolean}){
   setStatus("Finding your location…");
   navigator.geolocation.getCurrentPosition(position=>{
    const params=new URLSearchParams(window.location.search);
-   params.set("lat",position.coords.latitude.toFixed(6));
-   params.set("lng",position.coords.longitude.toFixed(6));
+   params.set("lat",position.coords.latitude.toFixed(3));
+   params.set("lng",position.coords.longitude.toFixed(3));
    window.location.href="/?"+params.toString()+"#discover";
   },error=>{
    setStatus(error.code===1?"Location permission was denied. You can still search by city.":error.code===3?"Location request timed out. Try again or search by city.":"We could not determine your location. Try again or search by city.");
