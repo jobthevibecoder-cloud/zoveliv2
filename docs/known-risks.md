@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | V2-001 | Blocker | Legal operator entity, registered address and privacy contact not confirmed. | Open | Complete before public launch. |
 | V2-002 | Blocker | Supabase Auth callback/redirect allow-list and email templates not fully verified. | Signup verification redirect and password sign-in confirmed by user; password recovery/resend remain untested. | Test password recovery after the email rate limit resets. |
-| V2-003 | Blocker | Public catalogue is empty. | Expected | Onboard genuine providers, verify licences and publish approved listings only. |
+| V2-003 | Blocker | Public catalogue has no published genuine provider listings. | One provider listing is pending review; no listing is published. | Complete provider verification and admin listing moderation; publish only after evidence review. |
 | V2-004 | Blocker | Transactional booking/checkout and server-side price calculation not implemented. | Open | Edge Function/server action + idempotency + immutable snapshots. |
 | V2-005 | Blocker | Payment processing, refunds, payouts, chargebacks and reconciliation not implemented. | Open | Legal model, merchant onboarding, sandbox certification and financial controls. |
 | V2-006 | High | Provider portal and listing workflow have not completed authenticated, multi-account testing. | Provisioning, provider profile and draft listing features implemented on preview; provider verification and admin listing moderation remain separate. | User browser acceptance plus two-account RLS isolation tests before merge; then implement admin listing moderation. |
